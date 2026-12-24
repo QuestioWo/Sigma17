@@ -20,8 +20,8 @@ import NavBar from './NavBar';
 
 export default class ProgramEditorView extends React.PureComponent {
 // CLASS METHODS
-  constructor( props, context ) {
-    super( props );
+  constructor(props, context) {
+    super(props);
 
     this.state = {
       code : '',
@@ -44,7 +44,7 @@ export default class ProgramEditorView extends React.PureComponent {
 
       lineComp : new Map(),
 
-      registers : new Array( 16 ).fill( 0 ),
+      registers : new Array(16).fill(0),
       cpuControl : new Map(),
 
       memory : new Map(),
@@ -54,9 +54,9 @@ export default class ProgramEditorView extends React.PureComponent {
       input : ''
     };
 
-    this.state.cpuControl.set( 'pc', 0 );
-    this.state.cpuControl.set( 'ir', 0 );
-    this.state.cpuControl.set( 'adr', 0 );
+    this.state.cpuControl.set('pc', 0);
+    this.state.cpuControl.set('ir', 0);
+    this.state.cpuControl.set('adr', 0);
 
     // this.codeChunkMounted = this.codeChunkMounted.bind( this );
 
@@ -65,30 +65,30 @@ export default class ProgramEditorView extends React.PureComponent {
   }
 
   componentDidMount() {
-    if ( sessionStorage.getItem( 'code' ) !== null ) {
+    if (sessionStorage.getItem('code') !== null) {
       const sessionProps = {
-        code : sessionStorage.getItem( 'code' ),
-        input : sessionStorage.getItem( 'input' ),
-        breakpoints : sessionStorage.getItem( 'breakpoints' ).split( ',' ).map(
+        code : sessionStorage.getItem('code'),
+        input : sessionStorage.getItem('input'),
+        breakpoints : sessionStorage.getItem('breakpoints').split(',').map(
           breakpointString => {
-            return( Number( breakpointString ) );
+            return(Number(breakpointString));
           }
         )
       };
 
-      this.setState( sessionProps );
-      this.codeRef.current.setState( sessionProps );
-    } else if ( this.props.code !== undefined ) {
-      this.setState( this.props );
+      this.setState(sessionProps);
+      this.codeRef.current.setState(sessionProps);
+    } else if (this.props.code !== undefined) {
+      this.setState(this.props);
 
-      this.codeRef.current.setState( this.props );
+      this.codeRef.current.setState(this.props);
     }
   }
 
   componentWillUnmount() {
-    sessionStorage.setItem( 'code', this.codeRef.current.state.code );
-    sessionStorage.setItem( 'input', this.state.input );
-    sessionStorage.setItem( 'breakpoints', this.codeRef.current.state.breakpoints );
+    sessionStorage.setItem('code', this.codeRef.current.state.code);
+    sessionStorage.setItem('input', this.state.input);
+    sessionStorage.setItem('breakpoints', this.codeRef.current.state.breakpoints);
   }
 
 // REGISTER/MEMORY METHODS
@@ -96,8 +96,8 @@ export default class ProgramEditorView extends React.PureComponent {
     var controls = [];
     var controlKeys = this.state.cpuControl.keys();
 
-    for ( const key of controlKeys ) {
-      controls.push( 
+    for (const key of controlKeys) {
+      controls.push(
         <div 
           key={'control ' + key}
           id={'control ' + key}
@@ -107,7 +107,7 @@ export default class ProgramEditorView extends React.PureComponent {
               <strong>{key}</strong>
             </Col>
             <Col style={{textAlign:'right'}}>
-                ${Emulator.writeHex( this.state.cpuControl.get( key ) )}
+                ${Emulator.writeHex(this.state.cpuControl.get(key))}
             </Col>
           </Row>
         </div> 
@@ -120,8 +120,8 @@ export default class ProgramEditorView extends React.PureComponent {
   registerColumn() {
     var registers = [];
 
-    for ( var i = 0; i < 16; i++ ) {
-      registers.push( 
+    for (var i = 0; i < 16; i++) {
+      registers.push(
         <div 
           key={'register ' + i}
           id={'register ' + i}
@@ -136,11 +136,11 @@ export default class ProgramEditorView extends React.PureComponent {
                 placement={'left'}
                 overlay={
                   <Tooltip>
-                    { Emulator.readUnsignedHex( this.state.registers[i] )}/{ Emulator.readSignedHex( this.state.registers[i] ) }
+                    { Emulator.readUnsignedHex(this.state.registers[i])}/{ Emulator.readSignedHex(this.state.registers[i]) }
                   </Tooltip>
                 }>
                 <span>
-                  ${Emulator.writeHex( this.state.registers[i] )}
+                  ${Emulator.writeHex(this.state.registers[i])}
                 </span>
               </OverlayTrigger>
             </Col>
@@ -153,7 +153,7 @@ export default class ProgramEditorView extends React.PureComponent {
   }
   //
   outputColumn() {
-    return ( 
+    return (
       <div
         className='output-area'
         onDoubleClick={this.resizeOutput}>
@@ -162,62 +162,62 @@ export default class ProgramEditorView extends React.PureComponent {
     );
   }
   //
-  memoryOptions( memory ) {
-    const memoryKeys = Array.from( memory.keys() );
-    memoryKeys.sort( function( a, b ) { return a - b; } );
+  memoryOptions(memory) {
+    const memoryKeys = Array.from(memory.keys());
+    memoryKeys.sort(function(a, b) { return a - b; });
 
     const interval = 0x500;
 
     var memoryViewOptions = [0];
     var memorykeyindex = 0;
 
-    while ( true ) {
-      if ( memoryKeys[memorykeyindex + interval] ) {
-        memoryViewOptions.push( memoryKeys[memorykeyindex + interval] );
+    while (true) {
+      if (memoryKeys[memorykeyindex + interval]) {
+        memoryViewOptions.push(memoryKeys[memorykeyindex + interval]);
         memorykeyindex += interval;
       } else {
-        if ( !( memoryViewOptions.includes( memoryKeys[memoryKeys.length - 1] + 1 ) ) ) {
-          memoryViewOptions.push( memoryKeys[memoryKeys.length - 1] + 1 );
+        if (!(memoryViewOptions.includes(memoryKeys[memoryKeys.length - 1] + 1))) {
+          memoryViewOptions.push(memoryKeys[memoryKeys.length - 1] + 1);
         }
         break;
       }
     }
 
-    this.setState( { memoryViewOptions : memoryViewOptions } );
+    this.setState({ memoryViewOptions : memoryViewOptions });
   }
 
   memoryViewPrev = e => {
-    this.setState( prevState => ( { 
+    this.setState(prevState => ({ 
       memoryViewStart : prevState.memoryViewStart - 1
-    } ) );
+    }));
   }
 
   memoryViewNext = e => {
-    this.setState( prevState => ( { 
+    this.setState(prevState => ({ 
       memoryViewStart : prevState.memoryViewStart + 1
-    } ) );
+    }));
   }
 
   handleMemoryViewChange = e => {
-    this.setState( { 
-      memoryViewStart : Number( e )
-    } );
+    this.setState({ 
+      memoryViewStart : Number(e)
+    });
   }
 
   memoryColumn() {
     var memoryValues = [];
-    var memoryKeys = Array.from( this.state.memory.keys() );
-    memoryKeys.sort( function( a, b ) { return a - b; } );
+    var memoryKeys = Array.from(this.state.memory.keys());
+    memoryKeys.sort(function(a, b) { return a - b; });
 
-    for ( var i = memoryKeys.indexOf( this.state.memoryViewOptions[this.state.memoryViewStart] ); i < memoryKeys.length && memoryKeys[i] < this.state.memoryViewOptions[this.state.memoryViewStart + 1]; i++ ) {
-      memoryValues.push( 
+    for (var i = memoryKeys.indexOf(this.state.memoryViewOptions[this.state.memoryViewStart]); i < memoryKeys.length && memoryKeys[i] < this.state.memoryViewOptions[this.state.memoryViewStart + 1]; i++) {
+      memoryValues.push(
         <div 
           key={'memory ' + memoryKeys[i]}
           id={'memory ' + memoryKeys[i]}
           className={'systeminfo-column-elem'}>
           <Row>
             <Col>
-              <strong>${Emulator.writeHex( memoryKeys[i] )}</strong>
+              <strong>${Emulator.writeHex(memoryKeys[i])}</strong>
             </Col>
             <Col style={{textAlign:'right'}}>
               <OverlayTrigger
@@ -225,11 +225,11 @@ export default class ProgramEditorView extends React.PureComponent {
                 placement={'left'}
                 overlay={
                   <Tooltip>
-                    { Emulator.readUnsignedHex( this.state.memory.get(memoryKeys[i]) ) }/{ Emulator.readSignedHex( this.state.memory.get(memoryKeys[i]) ) }
+                    { Emulator.readUnsignedHex(this.state.memory.get(memoryKeys[i])) }/{ Emulator.readSignedHex(this.state.memory.get(memoryKeys[i])) }
                   </Tooltip>
                 }>
                 <span>
-                  ${Emulator.writeHex( this.state.memory.get(memoryKeys[i]) )}
+                  ${Emulator.writeHex(this.state.memory.get(memoryKeys[i]))}
                 </span>
               </OverlayTrigger>
             </Col>
@@ -256,22 +256,22 @@ export default class ProgramEditorView extends React.PureComponent {
             <Col style={{ display : 'contents' }}>
               <Dropdown onSelect={this.handleMemoryViewChange}>
                 <Dropdown.Toggle as={CustomToggle} id='dropdown-custom-components'>
-                  {Emulator.writeHex( this.state.memoryViewOptions[this.state.memoryViewStart] )}-{Emulator.writeHex( this.state.memoryViewOptions[this.state.memoryViewStart + 1] - 1 )}
+                  {Emulator.writeHex(this.state.memoryViewOptions[this.state.memoryViewStart])}-{Emulator.writeHex(this.state.memoryViewOptions[this.state.memoryViewStart + 1] - 1)}
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu as={CustomMenu}>
-                  { this.state.memoryViewOptions.map( 
+                  { this.state.memoryViewOptions.map(
                       option => {
-                        const index = this.state.memoryViewOptions.indexOf( option );
+                        const index = this.state.memoryViewOptions.indexOf(option);
 
-                        if ( index !== ( this.state.memoryViewOptions.length - 1 ) ) {
+                        if (index !== (this.state.memoryViewOptions.length - 1)) {
                           return (
                             <Dropdown.Item key={option} eventKey={index} active={index === this.state.memoryViewStart} className='text-center'>
-                              {Emulator.writeHex( option )}-{Emulator.writeHex( this.state.memoryViewOptions[index + 1] - 1 )}
+                              {Emulator.writeHex(option)}-{Emulator.writeHex(this.state.memoryViewOptions[index + 1] - 1)}
                             </Dropdown.Item>
                           );
                         } else {
-                          return ( 
+                          return (
                             <React.Fragment key={option} />
                           );
                         }
@@ -283,7 +283,7 @@ export default class ProgramEditorView extends React.PureComponent {
             </Col>
             <Col>
               <div style={{ float : 'right' }}>
-                { this.state.memoryViewStart + 1 === ( this.state.memoryViewOptions.length - 1 ) ?
+                { this.state.memoryViewStart + 1 === (this.state.memoryViewOptions.length - 1) ?
                   <span className='documentation-page-link disabled'>
                     &#x25B6;
                   </span>
@@ -305,39 +305,39 @@ export default class ProgramEditorView extends React.PureComponent {
   }
 
 // ALERT METHODS
-  updateAlert( message, nature ) {
-    this.setState( { alertMessage : message, alertNature : nature, alertShow : true } );
+  updateAlert(message, nature) {
+    this.setState({ alertMessage : message, alertNature : nature, alertShow : true });
   }
 
   closeAlert = alert => {
-    this.setState( { alertShow : false } );
+    this.setState({ alertShow : false });
   }
 
 // RUN MODAL METHODS
   runModalClose = modal => {
     this.resetCPUandMemory();
-    this.setState( { runModalShow : false } );
+    this.setState({ runModalShow : false });
   }
 
   resizeOutput = outputColumn => {
     const target = outputColumn.currentTarget;
 
     // if currently zoomed and are setting to smaller
-    if ( this.state.outputZoomed ) {
+    if (this.state.outputZoomed) {
       target.style.height = '72px';
     } else {
       target.style.height = '508px';
     }
 
-    this.setState( prevState => ( { 
-        outputZoomed : !( prevState.outputZoomed ) 
+    this.setState(prevState => ({ 
+        outputZoomed : !(prevState.outputZoomed) 
       } 
-    ) );
+    ));
   }
 
 // CHECKING METHOD
-  checkCode( code ) {
-    var lines = code.split( '\n' );
+  checkCode(code) {
+    var lines = code.split('\n');
     var check;
 
     var lineErrorCopy = {};
@@ -350,11 +350,11 @@ export default class ProgramEditorView extends React.PureComponent {
 
     var ranSuccessfully = true;
 
-    for ( var i = 0; i < lines.length; i++ ) {
-      parsed = Emulator.parseLineForLabels( lines[i] );
+    for (var i = 0; i < lines.length; i++) {
+      parsed = Emulator.parseLineForLabels(lines[i]);
 
-      if ( parsed['label'] !== '' ) {
-        if ( parsed['justLabel'] ) {
+      if (parsed['label'] !== '') {
+        if (parsed['justLabel']) {
           justLabelOffset += 1;
           labels[parsed['label']] = currentLine - justLabelOffset + 1;
         } else {
@@ -365,9 +365,9 @@ export default class ProgramEditorView extends React.PureComponent {
       currentLine += parsed['instructionWords'];
     }
 
-    for ( var it = 0; it < lines.length; it++ ) {
-      check = Emulator.checkLine( lines[it], labels );
-      if ( check.length ) {
+    for (var it = 0; it < lines.length; it++) {
+      check = Emulator.checkLine(lines[it], labels);
+      if (check.length) {
         lineErrorCopy[it + 1] = check;
         // document.getElementById( 'breakpoint ' + ( it + 1 ) ).className = document.getElementById( 'breakpoint ' + ( it + 1 ) ).className + ' error';
         ranSuccessfully = false;
@@ -381,9 +381,9 @@ export default class ProgramEditorView extends React.PureComponent {
   parseCode = button => {    
     const code = this.codeRef.current.state.code;
 
-    this.codeRef.current.checkCode( code, 0, Infinity );
+    this.codeRef.current.checkCode(code, 0, Infinity);
 
-    const lines = code.split( '\n' );
+    const lines = code.split('\n');
     
     var currentLine = 0;
 
@@ -393,14 +393,14 @@ export default class ProgramEditorView extends React.PureComponent {
 
     var machineCode = [];
 
-    const check = this.checkCode( code );
+    const check = this.checkCode(code);
 
-    if ( check[0] ) {
-      for ( var i = 0; i < lines.length; i++ ) {
-        parsed = Emulator.parseLineForLabels( lines[i] );
+    if (check[0]) {
+      for (var i = 0; i < lines.length; i++) {
+        parsed = Emulator.parseLineForLabels(lines[i]);
 
-        if ( parsed['label'] !== '' ) {
-          if ( parsed['justLabel'] ) {
+        if (parsed['label'] !== '') {
+          if (parsed['justLabel']) {
             justLabelOffset += 1;
             labels[parsed['label']] = currentLine - justLabelOffset + 1;
           } else {
@@ -411,14 +411,14 @@ export default class ProgramEditorView extends React.PureComponent {
         currentLine += parsed['instructionWords'];
       }
 
-      for ( var it = 0; it < lines.length; it++ ) {
+      for (var it = 0; it < lines.length; it++) {
         var trimmed = lines[it].trim();
-        if ( trimmed !== '' && trimmed.split( ';' )[0] !== '' ) {
-          parsed = Emulator.parseLineForMachineCode( lines[it], labels );
-          if ( parsed ) {
-            for ( var iter = 0; iter < parsed.length; iter++ ) {
-              if ( Emulator.isValidNumber( Emulator.readSignedHex( parsed[iter] ) ) ) {
-                machineCode.push( parsed[iter] );
+        if (trimmed !== '' && trimmed.split(';')[0] !== '') {
+          parsed = Emulator.parseLineForMachineCode(lines[it], labels);
+          if (parsed) {
+            for (var iter = 0; iter < parsed.length; iter++) {
+              if (Emulator.isValidNumber(Emulator.readSignedHex(parsed[iter]))) {
+                machineCode.push(parsed[iter]);
               } else {
                 break;
               }
@@ -427,20 +427,20 @@ export default class ProgramEditorView extends React.PureComponent {
         }
       }
 
-      this.updateAlert( 'Built successfully', 'success' );
+      this.updateAlert('Built successfully', 'success');
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var ite = 0; ite < keys.length; ite++ ) {
-        if ( ite !== 0 ) {
+      for (var ite = 0; ite < keys.length; ite++) {
+        if (ite !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[ite];
       }
 
-      this.updateAlert( 'Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger');
     }
 
     return machineCode;
@@ -448,24 +448,24 @@ export default class ProgramEditorView extends React.PureComponent {
 
 // RUNNING METHODS
   resetCPUandMemory() {
-    var registersNew = new Array( 16 ).fill( 0 );
+    var registersNew = new Array(16).fill(0);
 
     var cpuControlNew = new Map();
 
-    cpuControlNew.set( 'pc', 0 );
-    cpuControlNew.set( 'ir', 0 );
-    cpuControlNew.set( 'adr', 0 );
+    cpuControlNew.set('pc', 0);
+    cpuControlNew.set('ir', 0);
+    cpuControlNew.set('adr', 0);
 
     var outputNew = '';
 
-    this.setState( { registers : registersNew, cpuControl : cpuControlNew, output : outputNew } );
+    this.setState({ registers : registersNew, cpuControl : cpuControlNew, output : outputNew });
   }
 
-  canRunCode( code, machineCode ) {
+  canRunCode(code, machineCode) {
     var error = true;
 
-    if ( machineCode.length !== 0 ) {
-      if ( !machineCode.includes( 0xd000 ) ) {
+    if (machineCode.length !== 0) {
+      if (!machineCode.includes(0xd000)) {
         error = 'Cannot run code without a "trap R0,R0,R0" instruction';
       }
     } else {
@@ -476,28 +476,28 @@ export default class ProgramEditorView extends React.PureComponent {
   }
 
   runCode(button, interrupt=true) {
-    console.time( 'Time to run' );
+    console.time('Time to run');
 
     const code = this.codeRef.current.state.code;
 
-    const check = this.checkCode( code );
+    const check = this.checkCode(code);
 
-    if ( interrupt === false ) this.closeAlert();
+    if (interrupt === false) this.closeAlert();
 
-    if ( check[0] ) {
+    if (check[0]) {
       // implicit build if needed
       var machineCode = [];
       machineCode = this.parseCode();
 
-      var canRun = this.canRunCode( code, machineCode );
+      var canRun = this.canRunCode(code, machineCode);
       var ran = {
         halted : false
       };
 
-      if ( !canRun.length ) {
+      if (!canRun.length) {
         var localControl = this.state.cpuControl;
         var localRegisters = this.state.registers;
-        var localMemory = Emulator.setMemory( machineCode );
+        var localMemory = Emulator.setMemory(machineCode);
         var localInput = this.state.input;
         var localOutput = this.state.output;
 
@@ -506,8 +506,8 @@ export default class ProgramEditorView extends React.PureComponent {
         // const runCap = 100_000_000; // ~ 90 second
         const runCap = 10_000_000; // ~ 7-8 seconds
 
-        while ( !( ran['halted'] ) && ( interrupt ? count !== runCap : true ) ) {
-          ran = Emulator.runMemory( localControl, localRegisters, localMemory, localInput, localOutput );
+        while (!(ran['halted']) && (interrupt ? count !== runCap : true)) {
+          ran = Emulator.runMemory(localControl, localRegisters, localMemory, localInput, localOutput);
 
           localInput = ran['input'];
           localOutput = ran['output'];
@@ -515,9 +515,9 @@ export default class ProgramEditorView extends React.PureComponent {
           count++;
         }
 
-        this.memoryOptions( localMemory );
+        this.memoryOptions(localMemory);
 
-        this.setState( { 
+        this.setState({ 
           cpuControl : localControl, 
           registers : localRegisters,
           memory : localMemory, 
@@ -527,172 +527,172 @@ export default class ProgramEditorView extends React.PureComponent {
           runModalShow : true,
           
           memoryViewStart : 0
-        } );
+        });
         
-        if ( interrupt && count === runCap ) {
-          this.updateAlert( <span>10 million instructions ran, execution interrupted: Infinite loop likely in code. <strong><span className='alertlink' onClick={e => this.runCode(e, false)}>Press here to run code without interrupt</span></strong></span>, 'danger' );
+        if (interrupt && count === runCap) {
+          this.updateAlert(<span>10 million instructions ran, execution interrupted: Infinite loop likely in code. <strong><span className='alertlink' onClick={e => this.runCode(e, false)}>Press here to run code without interrupt</span></strong></span>, 'danger');
         }
       } else {
-        this.updateAlert( canRun, 'danger' );
+        this.updateAlert(canRun, 'danger');
       }
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var ite = 0; ite < keys.length; ite++ ) {
-        if ( ite !== 0 ) {
+      for (var ite = 0; ite < keys.length; ite++) {
+        if (ite !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[ite];
       }
 
-      this.updateAlert( 'Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger');
     }
-    console.timeEnd( 'Time to run' );
+    console.timeEnd('Time to run');
   }
 
 // INPUT MODAL METHODS
   setInput = button => {
-    this.setState( { inputModalShow : true } );
+    this.setState({ inputModalShow : true });
   }
 
   inputUpdate = textarea => {
-    this.setState( { input : this.inputRef.value } );
+    this.setState({ input : this.inputRef.value });
   }
 
   inputModalClose = modal => {
-    this.setState( { inputModalShow : false } );
+    this.setState({ inputModalShow : false });
   }
 
 // DOWNLOADING METHODS
-  downloadFile( name, content, mimeType='text/plain' ) {
-    var element = document.createElement( 'a' );
-    element.setAttribute( 'href', 'data:' + mimeType + ';charset=utf-8,' + encodeURIComponent( content ) );
-    element.setAttribute( 'download', name );
+  downloadFile(name, content, mimeType='text/plain') {
+    var element = document.createElement('a');
+    element.setAttribute('href', 'data:' + mimeType + ';charset=utf-8,' + encodeURIComponent(content));
+    element.setAttribute('download', name);
 
     element.style.display = 'none';
-    document.body.appendChild( element );
+    document.body.appendChild(element);
 
     element.click();
 
-    document.body.removeChild( element );
+    document.body.removeChild(element);
   }
 
   downloadRaw = button => {
-    const check = this.checkCode( this.codeRef.current.state.code );
+    const check = this.checkCode(this.codeRef.current.state.code);
 
-    if ( check[0] ) {
+    if (check[0]) {
       var textValue = this.state.fileName;
-      if ( !( textValue.endsWith( '.asm.txt' ) ) ) {
+      if (!(textValue.endsWith('.asm.txt'))) {
         textValue += '.asm.txt';
       }
 
-      this.downloadFile( textValue, this.codeRef.current.state.code );
-      this.updateAlert( 'Download successful', 'success' );
+      this.downloadFile(textValue, this.codeRef.current.state.code);
+      this.updateAlert('Download successful', 'success');
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var i = 0; i < keys.length; i++ ) {
-        if ( i !== 0 ) {
+      for (var i = 0; i < keys.length; i++) {
+        if (i !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[i];
       }
 
-      this.updateAlert( 'Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger');
     }
   }
 
   downloadRawCompatible() {
-    const check = this.checkCode( this.codeRef.current.state.code );
+    const check = this.checkCode(this.codeRef.current.state.code);
 
     var i = 0;
     var keys;
     var keysString;
 
-    if ( check[0] ) {
-      const checkCompatible = Emulator.checkCodeIsCompatible( this.codeRef.current.state.code );
-      const keys = Array.from( checkCompatible.keys() );
+    if (check[0]) {
+      const checkCompatible = Emulator.checkCodeIsCompatible(this.codeRef.current.state.code);
+      const keys = Array.from(checkCompatible.keys());
 
-      if ( keys.length !== 0 ) {
+      if (keys.length !== 0) {
         var textValue = this.state.fileName;
-        if ( !( textValue.endsWith( '.asm.txt' ) ) ) {
+        if (!(textValue.endsWith('.asm.txt'))) {
           textValue += '.asm.txt';
         }
 
-        this.setState( { lineComp : checkCompatible } );
+        this.setState({ lineComp : checkCompatible });
 
         var error = false;
         keysString = '';
 
-        for ( var it = 0; it < keys.length; it++ ) {
-          if ( checkCompatible.get( keys[it] ).startsWith( 'Compatibility error : ' ) ) {
+        for (var it = 0; it < keys.length; it++) {
+          if (checkCompatible.get(keys[it]).startsWith('Compatibility error : ')) {
             error = true;
           }
 
-          if ( it !== 0 ) keysString += ', ';
+          if (it !== 0) keysString += ', ';
           keysString += keys[it];
         }
         
-        if ( error ) {
-          this.updateAlert( 'Download cannot continue as some fully non compatible commands in code at line(s): ' + keysString, 'danger' );
+        if (error) {
+          this.updateAlert('Download cannot continue as some fully non compatible commands in code at line(s): ' + keysString, 'danger');
         } else {
-          this.updateAlert( 'Download shall continue however, some only partially compatible commands in code at line(s): ' + keysString, 'warning' );
-          this.downloadFile( textValue, Emulator.parseCodeToCompatible( this.codeRef.current.state.code ) );
+          this.updateAlert('Download shall continue however, some only partially compatible commands in code at line(s): ' + keysString, 'warning');
+          this.downloadFile(textValue, Emulator.parseCodeToCompatible(this.codeRef.current.state.code));
         }
       } else {
         var textValueFine = this.state.fileName;
-        if ( !( textValueFine.endsWith( '.asm.txt' ) ) ) {
+        if (!(textValueFine.endsWith('.asm.txt'))) {
           textValueFine += '.asm.txt';
         }
 
-        this.downloadFile( textValueFine, Emulator.parseCodeToCompatible( this.codeRef.current.state.code ) );
+        this.downloadFile(textValueFine, Emulator.parseCodeToCompatible(this.codeRef.current.state.code));
 
-        this.setState( { lineComp : new Map() } );
-        this.updateAlert( 'Download successful', 'success' );
+        this.setState({ lineComp : new Map() });
+        this.updateAlert('Download successful', 'success');
       }
     } else {
-      keys = Object.keys( check[1] );
+      keys = Object.keys(check[1]);
       keysString = '';
 
-      for ( i = 0; i < keys.length; i++ ) {
-        if ( i !== 0 ) {
+      for (i = 0; i < keys.length; i++) {
+        if (i !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[i];
       }
 
-      this.updateAlert( 'Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger');
     }
   }
 
   downloadBinary() {
-    const check = this.checkCode( this.codeRef.current.state.code );
+    const check = this.checkCode(this.codeRef.current.state.code);
 
-    if ( check[0] ) {
+    if (check[0]) {
       var machineCode = this.parseCode();
 
       var textValue = this.state.fileName;
       textValue += '.bin';
 
-      var stream = new Uint16Array( machineCode.length );
-      for ( var i = 0; i < machineCode.length; i++ ) {
-        const hiByte = ( machineCode[i] & 0xff00 ) >> 8;
+      var stream = new Uint16Array(machineCode.length);
+      for (var i = 0; i < machineCode.length; i++) {
+        const hiByte = (machineCode[i] & 0xff00) >> 8;
         const loByte = machineCode[i] & 0x00ff;
 
-        stream[i] = ( loByte << 8 ) | hiByte;
+        stream[i] = (loByte << 8) | hiByte;
       }
 
-      var blob = new Blob( [stream] ),
+      var blob = new Blob([stream]),
         url = window.URL.createObjectURL(blob);
       
-      var element = document.createElement( 'a' );
-      element.setAttribute( 'href', url );
-      element.setAttribute( 'download', textValue );
+      var element = document.createElement('a');
+      element.setAttribute('href', url);
+      element.setAttribute('download', textValue);
 
       element.style.display = 'none';
 
@@ -700,140 +700,140 @@ export default class ProgramEditorView extends React.PureComponent {
 
       element.click();
       
-      document.body.removeChild( element );
+      document.body.removeChild(element);
 
-      this.updateAlert( 'Download successful', 'success' );
+      this.updateAlert('Download successful', 'success');
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var it = 0; it < keys.length; it++ ) {
-        if ( it !== 0 ) {
+      for (var it = 0; it < keys.length; it++) {
+        if (it !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[it];
       }
 
-      this.updateAlert( 'Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger');
     }
   }
 
   downloadHex() {
-    const check = this.checkCode( this.codeRef.current.state.code );
+    const check = this.checkCode(this.codeRef.current.state.code);
 
-    if ( check[0] ) {
+    if (check[0]) {
       var machineCode = this.parseCode();
       var stream = '';
 
-      for ( var i = 0; i < machineCode.length; i++ ) {
-        stream += 'data $' + Emulator.writeHex( machineCode[i] ) + '\n';
+      for (var i = 0; i < machineCode.length; i++) {
+        stream += 'data $' + Emulator.writeHex(machineCode[i]) + '\n';
       }
 
       var textValue = this.state.fileName;
-      if ( !( textValue.endsWith( '.asm.txt' ) ) ) {
+      if (!(textValue.endsWith('.asm.txt'))) {
         textValue += '.asm.txt';
       }
 
-      this.downloadFile( textValue, stream );
-      this.updateAlert( 'Download successful', 'success' );
+      this.downloadFile(textValue, stream);
+      this.updateAlert('Download successful', 'success');
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var it = 0; it < keys.length; it++ ) {
-        if ( it !== 0 ) {
+      for (var it = 0; it < keys.length; it++) {
+        if (it !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[it];
       }
 
-      this.updateAlert( 'Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger');
     }
   }
 
   downloadHexCompatible() {
-    const check = this.checkCode( this.codeRef.current.state.code );
+    const check = this.checkCode(this.codeRef.current.state.code);
 
     var i = 0;
     var keys;
     var keysString;
 
-    if ( check[0] ) {
-      const checkCompatible = Emulator.checkCodeIsCompatible( this.codeRef.current.state.code );
-      const keys = Array.from( checkCompatible.keys() );
+    if (check[0]) {
+      const checkCompatible = Emulator.checkCodeIsCompatible(this.codeRef.current.state.code);
+      const keys = Array.from(checkCompatible.keys());
 
       var stream = '';
       var machineCode;
 
-      if ( keys.length !== 0 ) {
+      if (keys.length !== 0) {
         var textValue = this.state.fileName;
-        if ( !( textValue.endsWith( '.asm.txt' ) ) ) {
+        if (!(textValue.endsWith('.asm.txt'))) {
           textValue += '.asm.txt';
         }
 
-        this.setState( { lineComp : checkCompatible } );
+        this.setState({ lineComp : checkCompatible });
 
         var error = false;
         keysString = '';
 
-        for ( var it = 0; it < keys.length; it++ ) {
-          if ( checkCompatible.get( keys[it] ).startsWith( 'Compatibility error : ' ) ) {
+        for (var it = 0; it < keys.length; it++) {
+          if (checkCompatible.get(keys[it]).startsWith('Compatibility error : ')) {
             error = true;
           }
 
-          if ( it !== 0 ) keysString += ', ';
+          if (it !== 0) keysString += ', ';
           keysString += keys[it];
         }
         
-        if ( error ) {
-          this.updateAlert( 'Download cannot continue as some fully non compatible commands in code at line(s): ' + keysString, 'danger' );
+        if (error) {
+          this.updateAlert('Download cannot continue as some fully non compatible commands in code at line(s): ' + keysString, 'danger');
         } else {
           machineCode = this.parseCode();
 
-          for ( var ite = 0; ite < machineCode.length; ite++ ) {
-            stream += ' data $' + Emulator.writeHex( machineCode[ite] ) + '\n';
+          for (var ite = 0; ite < machineCode.length; ite++) {
+            stream += ' data $' + Emulator.writeHex(machineCode[ite]) + '\n';
           }
 
-          this.updateAlert( 'Download shall continue however, some only partially compatible commands in code at line(s): ' + keysString, 'warning' );
-          this.downloadFile( textValue, stream );
+          this.updateAlert('Download shall continue however, some only partially compatible commands in code at line(s): ' + keysString, 'warning');
+          this.downloadFile(textValue, stream);
         }
       } else {
         var textValueFine = this.state.fileName;
-        if ( !( textValueFine.endsWith( '.asm.txt' ) ) ) {
+        if (!(textValueFine.endsWith('.asm.txt'))) {
           textValueFine += '.asm.txt';
         }
 
         machineCode = this.parseCode();
 
-        for ( var iter = 0; iter < machineCode.length; iter++ ) {
-          stream += ' data $' + Emulator.writeHex( machineCode[iter] ) + '\n';
+        for (var iter = 0; iter < machineCode.length; iter++) {
+          stream += ' data $' + Emulator.writeHex(machineCode[iter]) + '\n';
         }
 
-        this.downloadFile( textValueFine, stream );
+        this.downloadFile(textValueFine, stream);
 
-        this.setState( { lineComp : new Map() } );
-        this.updateAlert( 'Download successful', 'success' );
+        this.setState({ lineComp : new Map() });
+        this.updateAlert('Download successful', 'success');
       }
     } else {
-      keys = Object.keys( check[1] );
+      keys = Object.keys(check[1]);
       keysString = '';
 
-      for ( i = 0; i < keys.length; i++ ) {
-        if ( i !== 0 ) {
+      for (i = 0; i < keys.length; i++) {
+        if (i !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[i];
       }
 
-      this.updateAlert( 'Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger' );
+      this.updateAlert('Download cannot continue as code does not build and therefore will be uncompatible. Errors at line(s): ' + keysString, 'danger');
     }
   }
 
   fileNameUpdate = textarea => {
-    this.setState( { fileName : textarea.target.value } );
+    this.setState({ fileName : textarea.target.value });
   }
 
   fileNameHandleKeyDown = e => {
@@ -843,7 +843,7 @@ export default class ProgramEditorView extends React.PureComponent {
   }
 
   downloadModalClose = modal => {
-    switch ( this.state.downloadAs ) {
+    switch (this.state.downloadAs) {
       case 0 :
         this.downloadRaw();
         break;
@@ -865,29 +865,29 @@ export default class ProgramEditorView extends React.PureComponent {
         break;
 
       default :
-        this.updateAlert( 'Download cannot continue due to internal website error. Try to contact Jim Carty.', 'danger' );
+        this.updateAlert('Download cannot continue due to internal website error. Try to contact Jim Carty.', 'danger');
         break;
     }
 
-    this.setState( { downloadModalShow : false } );
+    this.setState({ downloadModalShow : false });
   }
 
   downloadModalCloseNon = modal => {
-    this.setState( { downloadModalShow : false } );
+    this.setState({ downloadModalShow : false });
   }
 
   downloadModalOpen = button => {
-    this.setState( { downloadModalShow : true } );
+    this.setState({ downloadModalShow : true });
   }
 
   downloadModalRadio = value => {
-    this.setState( { downloadAs : value } );
+    this.setState({ downloadAs : value });
   }
 
   getExtension() {
     var result = '';
 
-    switch ( this.state.downloadAs ) {
+    switch (this.state.downloadAs) {
       case 0 :
         result = '.asm.txt';
         break;
@@ -909,7 +909,7 @@ export default class ProgramEditorView extends React.PureComponent {
         break;
 
       default :
-        this.updateAlert( 'Download cannot continue due to internal website error. Try to contact Jim Carty.', 'danger' );
+        this.updateAlert('Download cannot continue due to internal website error. Try to contact Jim Carty.', 'danger');
     }
 
     return result;
@@ -917,39 +917,39 @@ export default class ProgramEditorView extends React.PureComponent {
 
 // UPLOADING METHODS
   uploadDisplay = button => {
-    document.getElementById( 'binary-upload' ).click();
+    document.getElementById('binary-upload').click();
   }
 
   uploadFile = e => {
     var reader = new FileReader();
     reader.onload = () => {
-      var array = new Uint16Array( reader.result )
+      var array = new Uint16Array(reader.result)
       var newCode = '';
 
-      for ( var i = 0; i < array.length; i++ ) {
-        const hiByte = ( array[i] & 0xff00 ) >> 8;
+      for (var i = 0; i < array.length; i++) {
+        const hiByte = (array[i] & 0xff00) >> 8;
         const loByte = array[i] & 0x00ff;
 
-        newCode += 'data $' + Emulator.writeHex( ( loByte << 8 ) | hiByte );
-        if ( i !== ( array.length - 1 ) ) {
+        newCode += 'data $' + Emulator.writeHex((loByte << 8) | hiByte);
+        if (i !== (array.length - 1)) {
           newCode += '\n'
         }
       }
 
-      this.codeRef.current.setState( { code : newCode } );
+      this.codeRef.current.setState({ code : newCode });
     }
 
-    reader.readAsArrayBuffer( e.target.files[0] );
+    reader.readAsArrayBuffer(e.target.files[0]);
   }
 
 // RENDER
   render() {
-    if ( localStorage.getItem( 'theme' ) !== null ) {
-      document.body.classList.replace( localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light', localStorage.getItem( 'theme' ) );
+    if (localStorage.getItem('theme') !== null) {
+      document.body.classList.replace(localStorage.getItem('theme') === 'light' ? 'dark' : 'light', localStorage.getItem('theme'));
     } else {
-      document.body.classList.add( 'light' );
+      document.body.classList.add('light');
 
-      localStorage.setItem( 'theme', 'light' );
+      localStorage.setItem('theme', 'light');
     }
     
     return(
@@ -966,7 +966,7 @@ export default class ProgramEditorView extends React.PureComponent {
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            { !( this.state.outputZoomed ) &&
+            { !(this.state.outputZoomed) &&
               <Row>
                 <Col>
                   <h6>
@@ -981,7 +981,7 @@ export default class ProgramEditorView extends React.PureComponent {
               </Row>
             }
             <Row>
-              { !( this.state.outputZoomed ) &&
+              { !(this.state.outputZoomed) &&
                 <Col className='runmodal-left-col'>
                   <div id='control-column' className='control-column'>
                     {this.controlColumn()}
@@ -992,7 +992,7 @@ export default class ProgramEditorView extends React.PureComponent {
                 </Col>
               }
               <Col>
-                { !( this.state.outputZoomed ) &&
+                { !(this.state.outputZoomed) &&
                   <React.Fragment>
                     {this.memoryColumn()}
                   </React.Fragment>

@@ -15,49 +15,49 @@ import NavBar from './NavBar';
 
 export default class HomeView extends React.Component {
 // CLASS METHODS
-  constructor( props, context ) {
-    super( props );
+  constructor(props, context) {
+    super(props);
 
     this.state = {};
   }
 
   componentDidMount() {
-    if ( sessionStorage.getItem( 'code' ) !== null && sessionStorage.getItem( 'input' ) !== null && sessionStorage.getItem( 'breakpoints' ) !== null ) {
-      this.setState( {
-        code : sessionStorage.getItem( 'code' ),
-        input : sessionStorage.getItem( 'input' ),
-        breakpoints : sessionStorage.getItem( 'breakpoints' ).split( ',' ).map(
+    if (sessionStorage.getItem('code') !== null && sessionStorage.getItem('input') !== null && sessionStorage.getItem('breakpoints') !== null) {
+      this.setState({
+        code : sessionStorage.getItem('code'),
+        input : sessionStorage.getItem('input'),
+        breakpoints : sessionStorage.getItem('breakpoints').split(',').map(
           breakpointString => {
-            return( Number( breakpointString ) );
+            return(Number(breakpointString));
           }
         )
-      } );
-    } else if ( this.props.code !== undefined ) {
-      this.setState( this.props );
+      });
+    } else if (this.props.code !== undefined) {
+      this.setState(this.props);
     }
   }
 
   componentWillUnmount() {
-    sessionStorage.setItem( 'code', this.state.code );
-    sessionStorage.setItem( 'input', this.state.input );
-    sessionStorage.setItem( 'breakpoints', this.state.breakpoints );
+    sessionStorage.setItem('code', this.state.code);
+    sessionStorage.setItem('input', this.state.input);
+    sessionStorage.setItem('breakpoints', this.state.breakpoints);
   }
 
 // DARK MODE
   toggleDarkMode = e => {
-    localStorage.setItem( 'theme', localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light' );
+    localStorage.setItem('theme', localStorage.getItem('theme') === 'light' ? 'dark' : 'light');
     
-    document.body.classList.replace( localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light', localStorage.getItem( 'theme' ) );
+    document.body.classList.replace(localStorage.getItem('theme') === 'light' ? 'dark' : 'light', localStorage.getItem('theme'));
   }
 
 // RENDER
   render() {
-    if ( localStorage.getItem( 'theme' ) !== null ) {
-      document.body.classList.replace( localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light', localStorage.getItem( 'theme' ) );
+    if (localStorage.getItem('theme') !== null) {
+      document.body.classList.replace(localStorage.getItem('theme') === 'light' ? 'dark' : 'light', localStorage.getItem('theme'));
     } else {
-      document.body.classList.add( 'light' );
+      document.body.classList.add('light');
 
-      localStorage.setItem( 'theme', 'light' );
+      localStorage.setItem('theme', 'light');
     }
 
     return(
@@ -74,7 +74,7 @@ export default class HomeView extends React.Component {
                   <input 
                     type="checkbox" 
                     onClick={this.toggleDarkMode}
-                    defaultChecked={localStorage.getItem( 'theme' ) !== null ? localStorage.getItem( 'theme' ) === 'dark' : false }
+                    defaultChecked={localStorage.getItem('theme') !== null ? localStorage.getItem('theme') === 'dark' : false }
                   />
                   <span className="slider round"></span>
                 </label>

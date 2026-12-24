@@ -6,21 +6,21 @@
 
 import React from 'react';
 
-export const CustomToggle = React.forwardRef( ( { children, onClick }, ref ) => (
+export const CustomToggle = React.forwardRef(({ children, onClick }, ref) => (
   <span 
     className='documentation-page-link'
     style={{ left : '50%', transform : 'translate( -50%, 0 )' }}
     ref={ref}
     onClick={ e => {
       e.preventDefault();
-      onClick( e );
+      onClick(e);
     } }>
     {children}
   </span>
-) );
+));
 
 export const CustomMenu = React.forwardRef(
-  ( { children, style, className, 'aria-labelledby': labeledBy }, ref ) => {
+  ({ children, style, className, 'aria-labelledby': labeledBy }, ref) => {
     return (
       <div
         ref={ref}

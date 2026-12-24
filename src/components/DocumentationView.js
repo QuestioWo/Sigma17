@@ -18,8 +18,8 @@ import NavBar from './NavBar';
 
 export default class DocumentationView extends React.Component {
 // CLASS METHODS
-  constructor( props, context ) {
-    super( props );
+  constructor(props, context) {
+    super(props);
 
     this.state = {
       code : '',
@@ -146,40 +146,40 @@ export default class DocumentationView extends React.Component {
       scrollTo : ''
     };
 
-    for ( var i = 0; i < this.state.searchSubHeadings.length; i++ ) {
-      const splat = this.state.searchSubHeadings[i].replace( /\s+/g, '' ).split( '/' );
+    for (var i = 0; i < this.state.searchSubHeadings.length; i++) {
+      const splat = this.state.searchSubHeadings[i].replace(/\s+/g, '').split('/');
       const showName = splat[splat.length - 1];
       this.state.display[showName] = true;
     }
 
-    this.state.setParentState = this.setParentState.bind( this );
-    this.state.infoAreaOpenCallback = this.infoAreaOpenCallback.bind( this );
+    this.state.setParentState = this.setParentState.bind(this);
+    this.state.infoAreaOpenCallback = this.infoAreaOpenCallback.bind(this);
   }
 
   componentDidMount() {
-    if ( sessionStorage.getItem( 'code' ) !== null && sessionStorage.getItem( 'input' ) !== null && sessionStorage.getItem( 'breakpoints' ) !== null ) {
-      this.setState( {
-        code : sessionStorage.getItem( 'code' ),
-        input : sessionStorage.getItem( 'input' ),
-        breakpoints : sessionStorage.getItem( 'breakpoints' ).split( ',' ).map(
+    if (sessionStorage.getItem('code') !== null && sessionStorage.getItem('input') !== null && sessionStorage.getItem('breakpoints') !== null) {
+      this.setState({
+        code : sessionStorage.getItem('code'),
+        input : sessionStorage.getItem('input'),
+        breakpoints : sessionStorage.getItem('breakpoints').split(',').map(
           breakpointString => {
-            return( Number( breakpointString ) );
+            return(Number(breakpointString));
           }
         )
-      } );
-    } else if ( this.props.code !== undefined ) {
-      this.setState( this.props );
+      });
+    } else if (this.props.code !== undefined) {
+      this.setState(this.props);
     }
   }
 
   componentWillUnmount() {
-    sessionStorage.setItem( 'code', this.state.code );
-    sessionStorage.setItem( 'input', this.state.input );
-    sessionStorage.setItem( 'breakpoints', this.state.breakpoints );
+    sessionStorage.setItem('code', this.state.code);
+    sessionStorage.setItem('input', this.state.input);
+    sessionStorage.setItem('breakpoints', this.state.breakpoints);
   }
 
 // ABSTRACTION
-  flagsSet( title, flags, renderUnless=true ) {
+  flagsSet(title, flags, renderUnless=true) {
     return (
       <React.Fragment>
         <li>Flags set in R15
@@ -190,34 +190,34 @@ export default class DocumentationView extends React.Component {
           {'\xa0'/**&nbsp*/}:
         </li>
         <ul>
-          { flags.map( flag => {
-            return ( <li key={ title + flag }>{flag}</li> );
-          } ) }
+          { flags.map(flag => {
+            return (<li key={ title + flag }>{flag}</li>);
+          }) }
         </ul>
       </React.Fragment>
     );
   }
 
-  machineCode( command, argument, opCode, opCodeName='op' ) {
-    const compiledCommands = Emulator.parseLineForMachineCode( command + ' ' + argument, this.state.labels );
+  machineCode(command, argument, opCode, opCodeName='op') {
+    const compiledCommands = Emulator.parseLineForMachineCode(command + ' ' + argument, this.state.labels);
 
     var writtenCommands = '';
 
-    for ( var i = 0; i < compiledCommands.length; i++ ) {
-      writtenCommands += '$' + Emulator.writeHex( compiledCommands[i] );
-      if ( i !== compiledCommands.length - 1 ) {
+    for (var i = 0; i < compiledCommands.length; i++) {
+      writtenCommands += '$' + Emulator.writeHex(compiledCommands[i]);
+      if (i !== compiledCommands.length - 1) {
         writtenCommands += ',';
       }
     }
 
     return (
       <React.Fragment>
-        <code>{command + ' ' + argument}</code> := <code>{writtenCommands}</code>, since the <strong>{opCodeName}</strong> code of <code>{command}</code> is <strong>${opCode.toString( 16 )}</strong>
+        <code>{command + ' ' + argument}</code> := <code>{writtenCommands}</code>, since the <strong>{opCodeName}</strong> code of <code>{command}</code> is <strong>${opCode.toString(16)}</strong>
       </React.Fragment>
     );
   }
 
-  wrongGroupings( command, is, why, groupedAs ) {
+  wrongGroupings(command, is, why, groupedAs) {
     return(
       <React.Fragment>
         <code>{command}</code> is technically <strong>{is}</strong> command since it takes <strong>{why}</strong>, however, its <strong>machine code representation</strong> it that of <strong>{groupedAs}</strong> command, therefore, it is grouped as such
@@ -239,7 +239,7 @@ export default class DocumentationView extends React.Component {
     );
   }
 
-  expParsedAs( command, argument, parsedAs ) {
+  expParsedAs(command, argument, parsedAs) {
     return(
       <React.Fragment>        
         Since <code>{command}</code> takes <strong>{argument}</strong>, it is parsed as a <strong>{parsedAs}</strong> command
@@ -247,14 +247,14 @@ export default class DocumentationView extends React.Component {
     );
   }
 
-  summaryTableRow( command, func, toMc ) {
-    const compiledCommands = Emulator.parseLineForMachineCode( toMc, this.state.labels );
+  summaryTableRow(command, func, toMc) {
+    const compiledCommands = Emulator.parseLineForMachineCode(toMc, this.state.labels);
 
     var writtenCommands = '';
 
-    for ( var i = 0; i < compiledCommands.length; i++ ) {
-      writtenCommands += '$' + Emulator.writeHex( compiledCommands[i] );
-      if ( i !== compiledCommands.length - 1 ) {
+    for (var i = 0; i < compiledCommands.length; i++) {
+      writtenCommands += '$' + Emulator.writeHex(compiledCommands[i]);
+      if (i !== compiledCommands.length - 1) {
         writtenCommands += ',';
       }
     }
@@ -270,112 +270,112 @@ export default class DocumentationView extends React.Component {
 
 // COLLAPSE METHODS
   setParentState = e => {
-    this.setState( e );
+    this.setState(e);
   }
 
 // CONTENTS AND SEARCH METHODS
   searchChoose = e => {
-    if ( this.state.display[e.value] ) {
-      this.scrollToId( e.value )
+    if (this.state.display[e.value]) {
+      this.scrollToId(e.value)
     } else {
       let displayCopy = this.state.display;
 
-      for ( var i = 0; i < this.state.searchSubHeadings.length; i++ ) {
-        var displayNameList = this.state.searchSubHeadings[i].replace( /\s+/g, '' ).split( '/' );
+      for (var i = 0; i < this.state.searchSubHeadings.length; i++) {
+        var displayNameList = this.state.searchSubHeadings[i].replace(/\s+/g, '').split('/');
 
-        if ( displayNameList[displayNameList.length - 1] === e['value'] ) {
+        if (displayNameList[displayNameList.length - 1] === e['value']) {
 
-          for ( var it = 0; it < displayNameList.length; it++ ) {
+          for (var it = 0; it < displayNameList.length; it++) {
             displayCopy[displayNameList[it]] = true;
           }
 
         }
       }
 
-      this.setState( { display : displayCopy, scrollOnOpen : true, scrollTo : e.value } );
+      this.setState({ display : displayCopy, scrollOnOpen : true, scrollTo : e.value });
     }
   }
 
   contentsChoose = e => {
     e.target.blur();
-    const sliced = e.target.id.slice( 0, e.target.id.length - 4 ).replace( /\s+/g, '' );
+    const sliced = e.target.id.slice(0, e.target.id.length - 4).replace(/\s+/g, '');
 
-    if ( this.state.display[sliced] ) {
-      this.scrollToId( sliced )
+    if (this.state.display[sliced]) {
+      this.scrollToId(sliced)
     } else {
       let displayCopy = this.state.display;
 
-      for ( var i = 0; i < this.state.searchSubHeadings.length; i++ ) {
-        var displayNameList = this.state.searchSubHeadings[i].replace( /\s+/g, '' ).split( '/' );
+      for (var i = 0; i < this.state.searchSubHeadings.length; i++) {
+        var displayNameList = this.state.searchSubHeadings[i].replace(/\s+/g, '').split('/');
 
-        if ( displayNameList[displayNameList.length - 1] === sliced ) {
+        if (displayNameList[displayNameList.length - 1] === sliced) {
 
-          for ( var it = 0; it < displayNameList.length; it++ ) {
+          for (var it = 0; it < displayNameList.length; it++) {
             displayCopy[displayNameList[it]] = true;
           }
 
         }
       }
 
-      this.setState( { display : displayCopy, scrollOnOpen : true, scrollTo : sliced } );
+      this.setState({ display : displayCopy, scrollOnOpen : true, scrollTo : sliced });
     }
   }
 
-  scrollToId( id ) {
-    const elementToScrollTo = document.getElementById( id );
+  scrollToId(id) {
+    const elementToScrollTo = document.getElementById(id);
     elementToScrollTo.scrollIntoView();
   }
 
   infoAreaOpenCallback = async e => {
-    if ( this.state.scrollOnOpen ) {
-      await new Promise( r => setTimeout( r, 1 ) );
+    if (this.state.scrollOnOpen) {
+      await new Promise(r => setTimeout(r, 1));
       // waits one millisecond so that deeply nested InfoArea's have time for their parents to un-collapse properly, thus updating their offsetTop properly
 
-      this.scrollToId( this.state.scrollTo );
+      this.scrollToId(this.state.scrollTo);
 
-      this.setState( { scrollOnOpen : false } );
+      this.setState({ scrollOnOpen : false });
     }
   }
 
 // BUTTON METHODS
-  setDisplaysAs( as ) {
+  setDisplaysAs(as) {
     let displayCopy = this.state.display;
 
-    for ( var i = 0; i < this.state.searchSubHeadings.length; i++ ) {
-      const splat = this.state.searchSubHeadings[i].replace( /\s+/g, '' ).split( '/' );
+    for (var i = 0; i < this.state.searchSubHeadings.length; i++) {
+      const splat = this.state.searchSubHeadings[i].replace(/\s+/g, '').split('/');
       const showName = splat[splat.length - 1];
       displayCopy[showName] = as;
     }
 
-    this.setState( { display : displayCopy } );
+    this.setState({ display : displayCopy });
   }
 
   setDisplaysClose = e => {
-    this.setDisplaysAs( false );
+    this.setDisplaysAs(false);
   }
 
   setDisplaysOpen = e => {
-    this.setDisplaysAs( true );
+    this.setDisplaysAs(true);
   }
 
 // RENDER
   render() {
-    if ( localStorage.getItem( 'theme' ) !== null ) {
-      document.body.classList.replace( localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light', localStorage.getItem( 'theme' ) );
+    if (localStorage.getItem('theme') !== null) {
+      document.body.classList.replace(localStorage.getItem('theme') === 'light' ? 'dark' : 'light', localStorage.getItem('theme'));
     } else {
-      document.body.classList.add( 'light' );
+      document.body.classList.add('light');
 
-      localStorage.setItem( 'theme', 'light' );
+      localStorage.setItem('theme', 'light');
     }
     
     var subHeadings = [];
-    for ( var i = 0; i < this.state.searchSubHeadings.length; i++ ) {
+    for (var i = 0; i < this.state.searchSubHeadings.length; i++) {
       var indent = '';
-      const splat = this.state.searchSubHeadings[i].split( '/' );
-      while ( splat.length - 1 > ( indent.length / 2 ) ) { indent += '->' };
+      const splat = this.state.searchSubHeadings[i].split('/');
+      while (splat.length - 1 > (indent.length / 2)) { indent += '->' };
       indent += '  ';
-      const showName = splat[splat.length - 1].replace( /\s+/g, '' );
-      subHeadings.push( {value : showName, label : indent + splat[splat.length - 1]} );
+      const showName = splat[splat.length - 1].replace(/\s+/g, '');
+      subHeadings.push({value : showName, label : indent + splat[splat.length - 1]});
     }
 
     return(
@@ -416,11 +416,11 @@ export default class DocumentationView extends React.Component {
               <InfoArea state={this.state} title={'Contents'} depth={1}>
                 <div className='info-body white'>
                   {
-                    this.state.searchSubHeadings.map( ( subHeading, index ) => {
+                    this.state.searchSubHeadings.map((subHeading, index) => {
                       var indent = '';
-                      const splat = subHeading.split( '/' );
+                      const splat = subHeading.split('/');
                       const indentor = '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0';
-                      while ( splat.length - 1 > ( indent.length / indentor.length ) ) { indent += indentor };
+                      while (splat.length - 1 > (indent.length / indentor.length)) { indent += indentor };
                       return(
                         <div key={subHeading + ' con'}>
                           {indent}
@@ -433,7 +433,7 @@ export default class DocumentationView extends React.Component {
                           <br/>
                         </div>
                       );
-                    } )
+                    })
                   }
                 </div>
               </InfoArea>
@@ -648,11 +648,11 @@ export default class DocumentationView extends React.Component {
                       Effects :<br/>
                       <ul>
                         <li>Rd := Ra + Rb</li>
-                        {this.flagsSet( 'add', [ 'G', 'g', 'E', 'l', 'L', 'V', 'C' ] )}
+                        {this.flagsSet('add', [ 'G', 'g', 'E', 'l', 'L', 'V', 'C' ])}
                       </ul>
 
                       Machine code :<br/>
-                      {this.machineCode( 'add', 'R1,R2,R3', 0 )}
+                      {this.machineCode('add', 'R1,R2,R3', 0)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'sub'} depth={3}>
@@ -662,11 +662,11 @@ export default class DocumentationView extends React.Component {
                       Effects :<br/>
                       <ul>
                         <li>Rd := Ra - Rb</li>
-                        {this.flagsSet( 'sub', [ 'G', 'g', 'E', 'l', 'L', 'v' ] )}
+                        {this.flagsSet('sub', [ 'G', 'g', 'E', 'l', 'L', 'v' ])}
                       </ul>
 
                       Machine code :<br/>
-                      {this.machineCode( 'sub', 'R1,R2,R3', 1 )}
+                      {this.machineCode('sub', 'R1,R2,R3', 1)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'mul'} depth={3}>
@@ -676,10 +676,10 @@ export default class DocumentationView extends React.Component {
                       Effects :<br/>
                       <ul>
                         <li>Rd := Ra * Rb</li>
-                        {this.flagsSet( 'mul', [ 'G', 'g', 'E', 'l', 'L', 'V' ] )}
+                        {this.flagsSet('mul', [ 'G', 'g', 'E', 'l', 'L', 'V' ])}
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'mul', 'R1,R2,R3', 2 )}
+                      {this.machineCode('mul', 'R1,R2,R3', 2)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'div'} depth={3}>
@@ -692,7 +692,7 @@ export default class DocumentationView extends React.Component {
                         <li>R15 := Ra % Rb, unless Rd is R15</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'div', 'R1,R2,R3', 3 )}<br/>
+                      {this.machineCode('div', 'R1,R2,R3', 3)}<br/>
                       <br/>
                       Note :<br/>
                       <strong>Floor</strong> division is <strong>always</strong> performed, even on <strong>negative</strong> numbers. i.e -10 / 3 := <strong>-4</strong>
@@ -705,13 +705,13 @@ export default class DocumentationView extends React.Component {
                       Effects :<br/>
                       <ul>
                         <li>Compares Ra and Rb</li>
-                        {this.flagsSet( 'cmp', [ 'G', 'g', 'E', 'l', 'L' ], false )}
+                        {this.flagsSet('cmp', [ 'G', 'g', 'E', 'l', 'L' ], false)}
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'cmp', 'R1,R2', 4 )}
+                      {this.machineCode('cmp', 'R1,R2', 4)}
                       <br/>
                       Note :<br/>
-                      {this.wrongGroupings( 'cmp', 'an RR', 'two register arguments', 'an RRR' )}
+                      {this.wrongGroupings('cmp', 'an RR', 'two register arguments', 'an RRR')}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'cmplt'} depth={3}>
@@ -724,7 +724,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := 1 <strong>or</strong> 0, based on the result of the comparison</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'cmplt', 'R1,R2,R3', 5 )}
+                      {this.machineCode('cmplt', 'R1,R2,R3', 5)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'cmpeq'} depth={3}>
@@ -737,7 +737,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := 1 <strong>or</strong> 0, based on the result of the comparison</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'cmpeq', 'R1,R2,R3', 6 )}
+                      {this.machineCode('cmpeq', 'R1,R2,R3', 6)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'cmpgt'} depth={3}>
@@ -750,7 +750,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := 1 <strong>or</strong> 0, based on the result of the comparison</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'cmpgt', 'R1,R2,R3', 7 )}
+                      {this.machineCode('cmpgt', 'R1,R2,R3', 7)}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'inv'} depth={3}>
@@ -763,7 +763,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := ~ Ra</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'inv', 'R1,R2', 8 )}<br/>
+                      {this.machineCode('inv', 'R1,R2', 8)}<br/>
                       <br/>
                       Note :<br/>
                       This command has an <strong>alias</strong> of <code>invold</code> so that it is compatible with {this.theOriginalEmulator()}. It is in the <strong>same RR</strong> format and was only added for <strong>backwards compatibility</strong><br/>
@@ -779,7 +779,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := Ra & Rb</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'and', 'R1,R2,R3', 9 )}<br/>
+                      {this.machineCode('and', 'R1,R2,R3', 9)}<br/>
                       <br/>
                       Note :<br/>
                       This command has an <strong>alias</strong> of <code>andold</code> so that it is compatible with {this.theOriginalEmulator()}. It is in the <strong>same RRR</strong> format and was only added for <strong>backwards compatibility</strong><br/>
@@ -795,7 +795,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := Ra | Rb</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'or', 'R1,R2,R3', 0xa )}<br/>
+                      {this.machineCode('or', 'R1,R2,R3', 0xa)}<br/>
                       <br/>
                       Note :<br/>
                       This command has an <strong>alias</strong> of <code>orold</code> so that it is compatible with {this.theOriginalEmulator()}. It is in the <strong>same RRR</strong> format and was only added for <strong>backwards compatibility</strong><br/>
@@ -811,7 +811,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := Ra ^ Rb</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'xor', 'R1,R2,R3', 0xb )}<br/>
+                      {this.machineCode('xor', 'R1,R2,R3', 0xb)}<br/>
                       <br/>
                       Note :<br/>
                       This command has an <strong>alias</strong> of <code>xorold</code> so that it is compatible with {this.theOriginalEmulator()}. It is in the <strong>same RRR</strong> format and was only added for <strong>backwards compatibility</strong><br/>
@@ -840,7 +840,7 @@ export default class DocumentationView extends React.Component {
                         </ul>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'trap', 'R1,R2,R3', 0xd )}
+                      {this.machineCode('trap', 'R1,R2,R3', 0xd)}
                     </div>
                   </InfoArea>
                 </InfoArea>
@@ -888,7 +888,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := effective address</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'lea', 'R1,test[R2]', 0, 'b' )}<br/>
+                      {this.machineCode('lea', 'R1,test[R2]', 0, 'b')}<br/>
                       <br/>
                       Note :<br/>
                       <code>lea</code> stands for <strong>load effective address</strong>
@@ -903,7 +903,7 @@ export default class DocumentationView extends React.Component {
                         <li>Rd := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'load', 'R1,test[R2]', 1, 'b' )}<br/>
+                      {this.machineCode('load', 'R1,test[R2]', 1, 'b')}<br/>
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'store'} depth={3}>
@@ -915,7 +915,7 @@ export default class DocumentationView extends React.Component {
                         <li>memory[effective address] := Rd</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'store', 'R1,test[R2]', 2, 'b' )}<br/>
+                      {this.machineCode('store', 'R1,test[R2]', 2, 'b')}<br/>
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jump'} depth={3}>
@@ -927,10 +927,10 @@ export default class DocumentationView extends React.Component {
                         <li>control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jump', 'test[R2]', 3, 'b' )}<br/>
+                      {this.machineCode('jump', 'test[R2]', 3, 'b')}<br/>
                       <br/>
                       Note :<br/>
-                      {this.wrongGroupings( 'jump', 'a JX', 'a disp field and an Ra argument', 'an RX' )}
+                      {this.wrongGroupings('jump', 'a JX', 'a disp field and an Ra argument', 'an RX')}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jumpc0'} depth={3}>
@@ -943,10 +943,10 @@ export default class DocumentationView extends React.Component {
                         <li>If this bit is equal to <strong>0</strong>, control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jumpc0', '1,test[R2]', 4, 'b' )}<br/>
+                      {this.machineCode('jumpc0', '1,test[R2]', 4, 'b')}<br/>
                       <br/>
                       Note :<br/>
-                      {this.wrongGroupings( 'jumpc0', 'a KX', 'a 4-bit constant ( 0 - 15 ), a disp field, and, an Ra argument', 'an RX' )}
+                      {this.wrongGroupings('jumpc0', 'a KX', 'a 4-bit constant ( 0 - 15 ), a disp field, and, an Ra argument', 'an RX')}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jumpc1'} depth={3}>
@@ -959,10 +959,10 @@ export default class DocumentationView extends React.Component {
                         <li>If this bit is equal to <strong>1</strong>, control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jumpc1', '1,test[R2]', 5, 'b' )}<br/>
+                      {this.machineCode('jumpc1', '1,test[R2]', 5, 'b')}<br/>
                       <br/>
                       Note :<br/>
-                      {this.wrongGroupings( 'jumpc1', 'a KX', 'a 4-bit constant ( 0 - 15 ), a disp field, and, an Ra argument', 'an RX' )}
+                      {this.wrongGroupings('jumpc1', 'a KX', 'a 4-bit constant ( 0 - 15 ), a disp field, and, an Ra argument', 'an RX')}
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jumpf'} depth={3}>
@@ -974,7 +974,7 @@ export default class DocumentationView extends React.Component {
                         <li>If the value of Rd is equal to <strong>0</strong>, control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jumpf', 'R1,test[R2]', 6, 'b' )}<br/>
+                      {this.machineCode('jumpf', 'R1,test[R2]', 6, 'b')}<br/>
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jumpt'} depth={3}>
@@ -986,7 +986,7 @@ export default class DocumentationView extends React.Component {
                         <li>If the value of Rd is equal to <strong>1</strong>, control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jumpt', 'R1,test[R2]', 7, 'b' )}<br/>
+                      {this.machineCode('jumpt', 'R1,test[R2]', 7, 'b')}<br/>
                     </div>
                   </InfoArea>
                   <InfoArea state={this.state} title={'jal'} depth={3}>
@@ -999,7 +999,7 @@ export default class DocumentationView extends React.Component {
                         <li>control[pc] := memory[effective address]</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'jal', 'R13,test[R2]', 8, 'b' )}<br/>
+                      {this.machineCode('jal', 'R13,test[R2]', 8, 'b')}<br/>
                       <br/>
                       Note :<br/>
                       <code>jal</code> stands for <strong>jump and link</strong><br/>
@@ -1017,7 +1017,7 @@ export default class DocumentationView extends React.Component {
                         <li>memory[effective address] := 1</li>
                       </ul>
                       Machine code :<br/>
-                      {this.machineCode( 'testset', 'R1,test[R2]', 9, 'b' )}<br/>
+                      {this.machineCode('testset', 'R1,test[R2]', 9, 'b')}<br/>
                       <br/>
                       Note :<br/>
                       <code>testset</code> is not implemented in {this.theOriginalEmulator()}, however, this implementation does fulfil its intended purpose as per the{'\xa0'/**&nbsp*/}
@@ -1169,12 +1169,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'rfi', '', 0, 'ab' )}<br/>
+                        {this.machineCode('rfi', '', 0, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         Currently a nop, <strong>no operation</strong>, as the required <strong>control registers</strong> from {this.theOriginalEmulator()} have been chosen to not be implemented.<br/>
                         <br/>
-                        {this.expParsedAs( 'rfi', 'no arguments', 'noEXP' )}. So, <strong>even when given</strong> arguments, i.e <code>rfi R1,R2,R3</code>, the resultant machine code will still be parsed as <code>$e000</code>
+                        {this.expParsedAs('rfi', 'no arguments', 'noEXP')}. So, <strong>even when given</strong> arguments, i.e <code>rfi R1,R2,R3</code>, the resultant machine code will still be parsed as <code>$e000</code>
                       </div>
                     </InfoArea>
                   </InfoArea>
@@ -1219,14 +1219,14 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'getctl', 'R1,pc', 0xa, 'ab' )}<br/>
+                        {this.machineCode('getctl', 'R1,pc', 0xa, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not fully implemented</strong> like {this.theOriginalEmulator()} as many control registers are not the same. This may make the command perform unpredictably between this emulator and {this.theOriginalEmulator()}<br/>
                         <br/>
                         The <strong>control register</strong> argument is parsed such that the <strong>g field</strong> will be set as a corresponding constant; <strong>pc</strong> := <strong>1</strong>, <strong>ir</strong> := <strong>2</strong>, <strong>adr</strong> := <strong>3</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'getctl', 'a register and a control register', 'rcEXP' )}
+                        {this.expParsedAs('getctl', 'a register and a control register', 'rcEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'putctl'} depth={4}>
@@ -1239,14 +1239,14 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'putctl', 'R1,pc', 0xb, 'ab' )}<br/>
+                        {this.machineCode('putctl', 'R1,pc', 0xb, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not fully implemented</strong> like {this.theOriginalEmulator()} as many control registers are not the same. This may make the command perform unpredictably between this emulator and {this.theOriginalEmulator()}<br/>
                         <br/>
                         The <strong>control register</strong> argument is parsed such that the <strong>g field</strong> will be set as a corresponding constant; <strong>pc</strong> := <strong>1</strong>, <strong>ir</strong> := <strong>2</strong>, <strong>adr</strong> := <strong>3</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'putctl', 'a register and a control register', 'rcEXP' )}
+                        {this.expParsedAs('putctl', 'a register and a control register', 'rcEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'execute'} depth={4}>
@@ -1260,14 +1260,14 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'execute', 'R1,R2', 0xc, 'ab' )}<br/>
+                        {this.machineCode('execute', 'R1,R2', 0xc, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         If the command <strong>represented</strong> by the machine code in Re is an <strong>RRR</strong> or an <strong>EXP0</strong> command, i.e <strong>one word</strong>, then Rf is ignored<br/>
                         <br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} so edge cases such as infinite recursion have been handled as seen appropriate. The command does assemble however, not as per {this.theOriginalEmulator()}'s documentation, and it has no functionality<br/>
                         <br/>
-                        {this.expParsedAs( 'execute', 'two registers', 'rrEXP' )}
+                        {this.expParsedAs('execute', 'two registers', 'rrEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'push'} depth={4}>
@@ -1284,17 +1284,17 @@ export default class DocumentationView extends React.Component {
                           </ul>
                           <li>else :</li>
                           <ul>
-                            {this.flagsSet( 'push', [ 'S' ], false )}
+                            {this.flagsSet('push', [ 'S' ], false)}
                           </ul>
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'push', 'R1,R2,R3', 0xd, 'ab' )}<br/>
+                        {this.machineCode('push', 'R1,R2,R3', 0xd, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} as even though it parses, it does not have <strong>any functionality</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'push', 'three registers', 'rrrEXP' )}
+                        {this.expParsedAs('push', 'three registers', 'rrrEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'pop'} depth={4}>
@@ -1312,12 +1312,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'pop', 'R1,R2,R3', 0xe, 'ab' )}<br/>
+                        {this.machineCode('pop', 'R1,R2,R3', 0xe, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} as even though it parses, it does not have <strong>any functionality</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'pop', 'three registers', 'rrrEXP' )}
+                        {this.expParsedAs('pop', 'three registers', 'rrrEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'top'} depth={4}>
@@ -1330,12 +1330,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'top', 'R1,R2,R3', 0xf, 'ab' )}<br/>
+                        {this.machineCode('top', 'R1,R2,R3', 0xf, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} as even though it parses, it does not have <strong>any functionality</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'top', 'three registers', 'rrrEXP' )}
+                        {this.expParsedAs('top', 'three registers', 'rrrEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'addc'} depth={4}>
@@ -1346,16 +1346,16 @@ export default class DocumentationView extends React.Component {
                         <ul>
                           <li><strong>Adds</strong> Re and Rf along with the <strong>carry</strong> output <strong>bit</strong> in R15</li>
                           <li>Rd := Re + Rf + R15.7</li>
-                          {this.flagsSet( 'addc', [ 'G', 'g', 'E', 'l', 'L', 'V', 'C' ] )}
+                          {this.flagsSet('addc', [ 'G', 'g', 'E', 'l', 'L', 'V', 'C' ])}
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'addc', 'R1,R2,R3', 0xf, 'ab' )}<br/>
+                        {this.machineCode('addc', 'R1,R2,R3', 0xf, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} at all and <strong>will</strong> cause an assembler error<br/>
                         <br/>
-                        {this.expParsedAs( 'addc', 'three registers', 'rrrEXP' )}
+                        {this.expParsedAs('addc', 'three registers', 'rrrEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'shiftl'} depth={4}>
@@ -1365,15 +1365,15 @@ export default class DocumentationView extends React.Component {
                         Effects :<br/>
                         <ul>
                           <li><strong>Bit shifts</strong> Re, g number of bits <strong>left</strong></li>
-                          {this.flagsSet( 'shiftl', [ 'V' ], false )}
+                          {this.flagsSet('shiftl', [ 'V' ], false)}
                           <li>Rd := Re {'<<'} g</li>
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'shiftl', 'R1,R2,3', 0x10, 'ab' )}<br/>
+                        {this.machineCode('shiftl', 'R1,R2,3', 0x10, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'shiftl', 'two registers and a constant', 'rrkEXP' )}
+                        {this.expParsedAs('shiftl', 'two registers and a constant', 'rrkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'shiftr'} depth={4}>
@@ -1383,15 +1383,15 @@ export default class DocumentationView extends React.Component {
                         Effects :<br/>
                         <ul>
                           <li><strong>Bit shifts</strong> Re, g number of bits <strong>right</strong>, adding padding <strong>0</strong>s to the <strong>start</strong> of the result to keep it <strong>16-bits long</strong></li>
-                          {this.flagsSet( 'shiftr', [ 'V' ], false )}
+                          {this.flagsSet('shiftr', [ 'V' ], false)}
                           <li>Rd := Re {'>>'} g</li>
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'shiftr', 'R1,R2,3', 0x11, 'ab' )}<br/>
+                        {this.machineCode('shiftr', 'R1,R2,3', 0x11, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'shiftr', 'two registers and a constant', 'rrkEXP' )}
+                        {this.expParsedAs('shiftr', 'two registers and a constant', 'rrkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'getbit'} depth={4}>
@@ -1405,12 +1405,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'getbit', 'R1,2', 0x18, 'ab' )}<br/>
+                        {this.machineCode('getbit', 'R1,2', 0x18, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} at all and <strong>will</strong> cause an assembler error<br/>
                         <br/>
-                        {this.expParsedAs( 'getbit', 'a register and a constant', 'rkEXP' )}
+                        {this.expParsedAs('getbit', 'a register and a constant', 'rkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'getbiti'} depth={4}>
@@ -1424,12 +1424,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'getbiti', 'R1,2', 0x19, 'ab' )}<br/>
+                        {this.machineCode('getbiti', 'R1,2', 0x19, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} at all and <strong>will</strong> cause an assembler error<br/>
                         <br/>
-                        {this.expParsedAs( 'getbiti', 'a register and a constant', 'rkEXP' )}
+                        {this.expParsedAs('getbiti', 'a register and a constant', 'rkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'putbit'} depth={4}>
@@ -1443,12 +1443,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'putbit', 'R1,2', 0x1a, 'ab' )}<br/>
+                        {this.machineCode('putbit', 'R1,2', 0x1a, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} at all and <strong>will</strong> cause an assembler error<br/>
                         <br/>
-                        {this.expParsedAs( 'putbit', 'a register and a constant', 'rkEXP' )}
+                        {this.expParsedAs('putbit', 'a register and a constant', 'rkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'putbiti'} depth={4}>
@@ -1462,12 +1462,12 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'putbiti', 'R1,2', 0x1b, 'ab' )}<br/>
+                        {this.machineCode('putbiti', 'R1,2', 0x1b, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         This command is also <strong>not implemented</strong> in {this.theOriginalEmulator()} at all and <strong>will</strong> cause an assembler error<br/>
                         <br/>
-                        {this.expParsedAs( 'putbiti', 'a register and a constant', 'rkEXP' )}
+                        {this.expParsedAs('putbiti', 'a register and a constant', 'rkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'extract'} depth={4}>
@@ -1484,10 +1484,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'extract', 'R1,R2,3,4', 0x12, 'ab' )}<br/>
+                        {this.machineCode('extract', 'R1,R2,3,4', 0x12, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'extract', 'two registers and two constants', 'rrkkEXP' )}
+                        {this.expParsedAs('extract', 'two registers and two constants', 'rrkkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'extracti'} depth={4}>
@@ -1505,10 +1505,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'extracti', 'R1,R2,3,4', 0x13, 'ab' )}<br/>
+                        {this.machineCode('extracti', 'R1,R2,3,4', 0x13, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'extracti', 'two registers and two constants', 'rrkkEXP' )}
+                        {this.expParsedAs('extracti', 'two registers and two constants', 'rrkkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'inject'} depth={4}>
@@ -1521,10 +1521,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'inject', 'R1,R2,R3,4,5', 0x14, 'ab' )}<br/>
+                        {this.machineCode('inject', 'R1,R2,R3,4,5', 0x14, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'inject', 'three registers and two constants', 'rrrkkEXP' )}
+                        {this.expParsedAs('inject', 'three registers and two constants', 'rrrkkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'injecti'} depth={4}>
@@ -1538,10 +1538,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'injecti', 'R1,R2,R3,4,5', 0x15, 'ab' )}<br/>
+                        {this.machineCode('injecti', 'R1,R2,R3,4,5', 0x15, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'injecti', 'three registers and two constants', 'rrrkkEXP' )}
+                        {this.expParsedAs('injecti', 'three registers and two constants', 'rrrkkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'field'} depth={4}>
@@ -1557,7 +1557,7 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'field', 'R1,2,3', 0x15, 'ab' )}<br/>
+                        {this.machineCode('field', 'R1,2,3', 0x15, 'ab')}<br/>
                         The same <strong>op code</strong> as <code>injecti</code> as that is what its an <strong>alias</strong> of<br/>
                         Note how the <strong>f field</strong> is <strong>0</strong> as that is the what is being <strong>injected from</strong>, <strong>R0</strong><br/>
                         <br/>
@@ -1597,10 +1597,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'logicw', 'R1,R2,R3,4', 0x16, 'ab' )}<br/>
+                        {this.machineCode('logicw', 'R1,R2,R3,4', 0x16, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'logicw', 'three registers and a constant', 'rrrkEXP' )}
+                        {this.expParsedAs('logicw', 'three registers and a constant', 'rrrkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'logicb'} depth={4}>
@@ -1633,10 +1633,10 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'logicb', 'R1,R2,R3,4,5', 0x17, 'ab' )}<br/>
+                        {this.machineCode('logicb', 'R1,R2,R3,4,5', 0x17, 'ab')}<br/>
                         <br/>
                         Note :<br/>
-                        {this.expParsedAs( 'logicb', 'three registers and two constants', 'rrrkkEXP' )}
+                        {this.expParsedAs('logicb', 'three registers and two constants', 'rrrkkEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'Logic aliases'} depth={4}>
@@ -1751,14 +1751,14 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'save', 'R1,R2,3[R4]', 0x8, 'ab' )}<br/>
+                        {this.machineCode('save', 'R1,R2,3[R4]', 0x8, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         the <strong>disp</strong> field takes a constant value from <strong>0</strong> to <strong>255</strong><br/>
                         <br/>
                         If <strong>Re</strong> is <strong>greater than Rf</strong>, then the registers are <strong>iterated</strong> through normally, <strong>wraps around</strong> to <strong>R0</strong> after reaching <strong>R15</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'save', 'two registers, a disp field, and, an index register', 'rrxEXP' )}
+                        {this.expParsedAs('save', 'two registers, a disp field, and, an index register', 'rrxEXP')}
                       </div>
                     </InfoArea>
                     <InfoArea state={this.state} title={'restore'} depth={4}>
@@ -1781,14 +1781,14 @@ export default class DocumentationView extends React.Component {
                         </ul>
 
                         Machine code :<br/>
-                        {this.machineCode( 'restore', 'R1,R2,3[R4]', 0x9, 'ab' )}<br/>
+                        {this.machineCode('restore', 'R1,R2,3[R4]', 0x9, 'ab')}<br/>
                         <br/>
                         Note :<br/>
                         the <strong>disp</strong> field takes a constant value from <strong>0</strong> to <strong>255</strong><br/>
                         <br/>
                         If <strong>Re</strong> is <strong>greater than Rf</strong>, then the registers are <strong>iterated</strong> through normally, <strong>wraps around</strong> to <strong>R0</strong> after reaching <strong>R15</strong><br/>
                         <br/>
-                        {this.expParsedAs( 'restore', 'two registers, a disp field, and, an index register', 'rrxEXP' )}
+                        {this.expParsedAs('restore', 'two registers, a disp field, and, an index register', 'rrxEXP')}
                       </div>
                     </InfoArea>
                   </InfoArea>
@@ -1804,81 +1804,81 @@ export default class DocumentationView extends React.Component {
                         </tr>
                       </thead>
                       <tbody>
-                        {this.summaryTableRow( 'data', 'Memory cell of line := constant', 'data $001f' )}
-                        {this.summaryTableRow( 'add', 'Rd := Ra + Rb; R15 flags set', 'add R1,R2,R3' )}
-                        {this.summaryTableRow( 'sub', 'Rd := Ra - Rb; R15 flags set', 'sub R1,R2,R3' )}
-                        {this.summaryTableRow( 'mul', 'Rd := Ra * Rb; R15 flags set', 'mul R1,R2,R3' )}
-                        {this.summaryTableRow( 'div', 'Rd := Ra / Rb; R15 := Ra % Rb', 'div R1,R2,R3' )}
-                        {this.summaryTableRow( 'cmp', 'R15 flags set', 'cmp R1,R2' )}
-                        {this.summaryTableRow( 'cmplt', 'Rd := Ra < Rb', 'cmplt R1,R2,R3' )}
-                        {this.summaryTableRow( 'cmpeq', 'Rd := Ra == Rb', 'cmpeq R1,R2,R3' )}
-                        {this.summaryTableRow( 'cmpgt', 'Rd := Ra > Rb', 'cmpgt R1,R2,R3' )}
-                        {this.summaryTableRow( 'inv', 'Rd := ~ Ra', 'inv R1,R2' )}
-                        {this.summaryTableRow( 'invold', 'Rd := ~ Ra', 'invold R1,R2' )}
-                        {this.summaryTableRow( 'and', 'Rd := Ra & Rb', 'and R1,R2,R3' )}
-                        {this.summaryTableRow( 'andold', 'Rd := Ra & Rb', 'andold R1,R2,R3' )}
-                        {this.summaryTableRow( 'or', 'Rd := Ra | Rb', 'or R1,R2,R3' )}
-                        {this.summaryTableRow( 'orold', 'Rd := Ra | Rb', 'orold R1,R2,R3' )}
-                        {this.summaryTableRow( 'xor', 'Rd := Ra ^ Rb', 'xor R1,R2,R3' )}
-                        {this.summaryTableRow( 'xorold', 'Rd := Ra ^ Rb', 'xorold R1,R2,R3' )}
-                        {this.summaryTableRow( 'trap', 'Terminates, reads in, or, writes out', 'trap R1,R2,R3' )}
+                        {this.summaryTableRow('data', 'Memory cell of line := constant', 'data $001f')}
+                        {this.summaryTableRow('add', 'Rd := Ra + Rb; R15 flags set', 'add R1,R2,R3')}
+                        {this.summaryTableRow('sub', 'Rd := Ra - Rb; R15 flags set', 'sub R1,R2,R3')}
+                        {this.summaryTableRow('mul', 'Rd := Ra * Rb; R15 flags set', 'mul R1,R2,R3')}
+                        {this.summaryTableRow('div', 'Rd := Ra / Rb; R15 := Ra % Rb', 'div R1,R2,R3')}
+                        {this.summaryTableRow('cmp', 'R15 flags set', 'cmp R1,R2')}
+                        {this.summaryTableRow('cmplt', 'Rd := Ra < Rb', 'cmplt R1,R2,R3')}
+                        {this.summaryTableRow('cmpeq', 'Rd := Ra == Rb', 'cmpeq R1,R2,R3')}
+                        {this.summaryTableRow('cmpgt', 'Rd := Ra > Rb', 'cmpgt R1,R2,R3')}
+                        {this.summaryTableRow('inv', 'Rd := ~ Ra', 'inv R1,R2')}
+                        {this.summaryTableRow('invold', 'Rd := ~ Ra', 'invold R1,R2')}
+                        {this.summaryTableRow('and', 'Rd := Ra & Rb', 'and R1,R2,R3')}
+                        {this.summaryTableRow('andold', 'Rd := Ra & Rb', 'andold R1,R2,R3')}
+                        {this.summaryTableRow('or', 'Rd := Ra | Rb', 'or R1,R2,R3')}
+                        {this.summaryTableRow('orold', 'Rd := Ra | Rb', 'orold R1,R2,R3')}
+                        {this.summaryTableRow('xor', 'Rd := Ra ^ Rb', 'xor R1,R2,R3')}
+                        {this.summaryTableRow('xorold', 'Rd := Ra ^ Rb', 'xorold R1,R2,R3')}
+                        {this.summaryTableRow('trap', 'Terminates, reads in, or, writes out', 'trap R1,R2,R3')}
 
-                        {this.summaryTableRow( 'rfi', 'nop', 'rfi' )}
-                        {this.summaryTableRow( 'save', 'Stores registers Re -> Rf in memory[disp + Rd + iteration]', 'save R1,R2,3[R4]' )}
-                        {this.summaryTableRow( 'restore', 'Loads registers Re -> Rf with memory[disp + Rd + iteration]', 'restore R1,R2,3[R4]' )}
-                        {this.summaryTableRow( 'getctl', 'Rd := control[cR]', 'getctl R1,pc' )}
-                        {this.summaryTableRow( 'putctl', 'control[cR] := Rd', 'putctl R1,pc' )}
-                        {this.summaryTableRow( 'execute', 'Executes Re and Rf as machine code', 'execute R1,R2' )}
-                        {this.summaryTableRow( 'push', 'Pushes to defined stack; R15 flags set', 'push R1,R2,R3' )}
-                        {this.summaryTableRow( 'pop', 'Pops from defined stack', 'pop R1,R2,R3' )}
-                        {this.summaryTableRow( 'top', 'Peeks at top of defined stack', 'top R1,R2,R3' )}
-                        {this.summaryTableRow( 'shiftl', 'Rd := Re << g', 'shiftl R1,R2,3' )}
-                        {this.summaryTableRow( 'shiftr', 'Rd := Re >> g', 'shiftr R1,R2,3' )}
-                        {this.summaryTableRow( 'extract', 'Rd := Re >> g; Rd := Rd << 15 - h + g', 'extract R1,R2,3,4' )}
-                        {this.summaryTableRow( 'extracti', 'Rd := ~ Re; Rd := Rd >> g; Rd := Rd << 15 - h + g', 'extracti R1,R2,3,4' )}
-                        {this.summaryTableRow( 'inject', 'Rd := Re injected with bits g -> h from Rf', 'inject R1,R2,R3,4,5' )}
-                        {this.summaryTableRow( 'injecti', 'Rd := Re injected with inverted bits g -> h from Rf', 'injecti R1,R2,R3,4,5' )}
-                        {this.summaryTableRow( 'field', 'Rd.g -> Rd.h := 1', 'field R1,2,3' )}
-                        {this.summaryTableRow( 'logicw', 'Bit-wise logic operation performed on Re and Rf based on g', 'logicw R1,R2,R3,4' )}
-                        {this.summaryTableRow( 'invnew', 'Rd := ~ Re', 'invnew R1,R2' )}
-                        {this.summaryTableRow( 'andnew', 'Rd := Re & Rf', 'andnew R1,R2,R3' )}
-                        {this.summaryTableRow( 'ornew', 'Rd := Re | Rf', 'ornew R1,R2,R3' )}
-                        {this.summaryTableRow( 'xornew', 'Rd := Re ^ Rf', 'xornew R1,R2,R3' )}
-                        {this.summaryTableRow( 'logicb', 'Bit logic operation performed on Re.h and Rf.h based on g', 'logicb R1,R2,R3,4,5' )}
-                        {this.summaryTableRow( 'invb', 'Rd.h := ~ Re.h', 'invb R1,R2,3' )}
-                        {this.summaryTableRow( 'andb', 'Rd.h := Re.h & Rf.h', 'andb R1,R2,R3,4' )}
-                        {this.summaryTableRow( 'orb', 'Rd.h := Re.h | Rf.h', 'orb R1,R2,R3,4' )}
-                        {this.summaryTableRow( 'xorb', 'Rd.h := Re.h ^ Rf.h', 'xorb R1,R2,R3,4' )}
-                        {this.summaryTableRow( 'getbit', 'Rd.g := R15.g', 'getbit R1,2' )}
-                        {this.summaryTableRow( 'getbiti', 'Rd.g := ~ R15.g', 'getbiti R1,2' )}
-                        {this.summaryTableRow( 'putbit', 'R15.g := Rd.g', 'putbit R1,2' )}
-                        {this.summaryTableRow( 'putbiti', 'R15.g := ~ Rd.g', 'putbiti R1,2' )}
-                        {this.summaryTableRow( 'addc', 'Rd := Re + Rf + R15.7; R15 flags set', 'addc R1,R2,R3' )}
+                        {this.summaryTableRow('rfi', 'nop', 'rfi')}
+                        {this.summaryTableRow('save', 'Stores registers Re -> Rf in memory[disp + Rd + iteration]', 'save R1,R2,3[R4]')}
+                        {this.summaryTableRow('restore', 'Loads registers Re -> Rf with memory[disp + Rd + iteration]', 'restore R1,R2,3[R4]')}
+                        {this.summaryTableRow('getctl', 'Rd := control[cR]', 'getctl R1,pc')}
+                        {this.summaryTableRow('putctl', 'control[cR] := Rd', 'putctl R1,pc')}
+                        {this.summaryTableRow('execute', 'Executes Re and Rf as machine code', 'execute R1,R2')}
+                        {this.summaryTableRow('push', 'Pushes to defined stack; R15 flags set', 'push R1,R2,R3')}
+                        {this.summaryTableRow('pop', 'Pops from defined stack', 'pop R1,R2,R3')}
+                        {this.summaryTableRow('top', 'Peeks at top of defined stack', 'top R1,R2,R3')}
+                        {this.summaryTableRow('shiftl', 'Rd := Re << g', 'shiftl R1,R2,3')}
+                        {this.summaryTableRow('shiftr', 'Rd := Re >> g', 'shiftr R1,R2,3')}
+                        {this.summaryTableRow('extract', 'Rd := Re >> g; Rd := Rd << 15 - h + g', 'extract R1,R2,3,4')}
+                        {this.summaryTableRow('extracti', 'Rd := ~ Re; Rd := Rd >> g; Rd := Rd << 15 - h + g', 'extracti R1,R2,3,4')}
+                        {this.summaryTableRow('inject', 'Rd := Re injected with bits g -> h from Rf', 'inject R1,R2,R3,4,5')}
+                        {this.summaryTableRow('injecti', 'Rd := Re injected with inverted bits g -> h from Rf', 'injecti R1,R2,R3,4,5')}
+                        {this.summaryTableRow('field', 'Rd.g -> Rd.h := 1', 'field R1,2,3')}
+                        {this.summaryTableRow('logicw', 'Bit-wise logic operation performed on Re and Rf based on g', 'logicw R1,R2,R3,4')}
+                        {this.summaryTableRow('invnew', 'Rd := ~ Re', 'invnew R1,R2')}
+                        {this.summaryTableRow('andnew', 'Rd := Re & Rf', 'andnew R1,R2,R3')}
+                        {this.summaryTableRow('ornew', 'Rd := Re | Rf', 'ornew R1,R2,R3')}
+                        {this.summaryTableRow('xornew', 'Rd := Re ^ Rf', 'xornew R1,R2,R3')}
+                        {this.summaryTableRow('logicb', 'Bit logic operation performed on Re.h and Rf.h based on g', 'logicb R1,R2,R3,4,5')}
+                        {this.summaryTableRow('invb', 'Rd.h := ~ Re.h', 'invb R1,R2,3')}
+                        {this.summaryTableRow('andb', 'Rd.h := Re.h & Rf.h', 'andb R1,R2,R3,4')}
+                        {this.summaryTableRow('orb', 'Rd.h := Re.h | Rf.h', 'orb R1,R2,R3,4')}
+                        {this.summaryTableRow('xorb', 'Rd.h := Re.h ^ Rf.h', 'xorb R1,R2,R3,4')}
+                        {this.summaryTableRow('getbit', 'Rd.g := R15.g', 'getbit R1,2')}
+                        {this.summaryTableRow('getbiti', 'Rd.g := ~ R15.g', 'getbiti R1,2')}
+                        {this.summaryTableRow('putbit', 'R15.g := Rd.g', 'putbit R1,2')}
+                        {this.summaryTableRow('putbiti', 'R15.g := ~ Rd.g', 'putbiti R1,2')}
+                        {this.summaryTableRow('addc', 'Rd := Re + Rf + R15.7; R15 flags set', 'addc R1,R2,R3')}
 
-                        {this.summaryTableRow( 'lea', 'Rd := disp + Ra', 'lea R1,test[R3]' )}
-                        {this.summaryTableRow( 'load', 'Rd := memory[disp + Ra]', 'load R1,test[R3]' )}
-                        {this.summaryTableRow( 'store', 'memory[disp + Ra] := Rd', 'store R1,test[R3]' )}
-                        {this.summaryTableRow( 'jump', 'control[pc] := disp + Ra', 'jump test[R1]' )}
-                        {this.summaryTableRow( 'jumpc0', 'If R15.d := 0, control[pc] := disp + Ra', 'jumpc0 1,test[R2]' )}
-                        {this.summaryTableRow( 'jumple', 'If R15.1 := 0, control[pc] := disp + Ra', 'jumple test[R1]' )}
-                        {this.summaryTableRow( 'jumpne', 'If R15.2 := 0, control[pc] := disp + Ra', 'jumpne test[R1]' )}
-                        {this.summaryTableRow( 'jumpge', 'If R15.3 := 0, control[pc] := disp + Ra', 'jumpge test[R1]' )}
-                        {this.summaryTableRow( 'jumpnvu', 'If R15.5 := 0, control[pc] := disp + Ra', 'jumpnvu test[R1]' )}
-                        {this.summaryTableRow( 'jumpnv', 'If R15.6 := 0, control[pc] := disp + Ra', 'jumpnv test[R1]' )}
-                        {this.summaryTableRow( 'jumpnco', 'If R15.7 := 0, control[pc] := disp + Ra', 'jumpnco test[R1]' )}
-                        {this.summaryTableRow( 'jumpnso', 'If R15.8 := 0, control[pc] := disp + Ra', 'jumpnso test[R1]' )}
-                        {this.summaryTableRow( 'jumpc1', 'If R15.d := 1, control[pc] := disp + Ra', 'jumpc1 1,test[R2]' )}
-                        {this.summaryTableRow( 'jumpgt', 'If R15.1 := 1, control[pc] := disp + Ra', 'jumpgt test[R1]' )}
-                        {this.summaryTableRow( 'jumpeq', 'If R15.2 := 1, control[pc] := disp + Ra', 'jumpeq test[R1]' )}
-                        {this.summaryTableRow( 'jumplt', 'If R15.3 := 1, control[pc] := disp + Ra', 'jumplt test[R1]' )}
-                        {this.summaryTableRow( 'jumpvu', 'If R15.5 := 1, control[pc] := disp + Ra', 'jumpvu test[R1]' )}
-                        {this.summaryTableRow( 'jumpv', 'If R15.6 := 1, control[pc] := disp + Ra', 'jumpv test[R1]' )}
-                        {this.summaryTableRow( 'jumpco', 'If R15.7 := 1, control[pc] := disp + Ra', 'jumpco test[R1]' )}
-                        {this.summaryTableRow( 'jumpso', 'If R15.8 := 1, control[pc] := disp + Ra', 'jumpso test[R1]' )}
-                        {this.summaryTableRow( 'jumpf', 'If Rd := 0, control[pc] := disp + Ra', 'jumpf R1,test[R2]' )}
-                        {this.summaryTableRow( 'jumpt', 'If Rd := 1, control[pc] := disp + Ra', 'jumpt R1,test[R2]' )}
-                        {this.summaryTableRow( 'jal', 'Rd := control[pc] + 2; control[pc] := disp + Ra', 'jal R1,test[R2]' )}
-                        {this.summaryTableRow( 'testset', 'Rd := memory[disp + Ra]; memory[disp + Ra] := 1', 'testset R1,test[R2]' )}
+                        {this.summaryTableRow('lea', 'Rd := disp + Ra', 'lea R1,test[R3]')}
+                        {this.summaryTableRow('load', 'Rd := memory[disp + Ra]', 'load R1,test[R3]')}
+                        {this.summaryTableRow('store', 'memory[disp + Ra] := Rd', 'store R1,test[R3]')}
+                        {this.summaryTableRow('jump', 'control[pc] := disp + Ra', 'jump test[R1]')}
+                        {this.summaryTableRow('jumpc0', 'If R15.d := 0, control[pc] := disp + Ra', 'jumpc0 1,test[R2]')}
+                        {this.summaryTableRow('jumple', 'If R15.1 := 0, control[pc] := disp + Ra', 'jumple test[R1]')}
+                        {this.summaryTableRow('jumpne', 'If R15.2 := 0, control[pc] := disp + Ra', 'jumpne test[R1]')}
+                        {this.summaryTableRow('jumpge', 'If R15.3 := 0, control[pc] := disp + Ra', 'jumpge test[R1]')}
+                        {this.summaryTableRow('jumpnvu', 'If R15.5 := 0, control[pc] := disp + Ra', 'jumpnvu test[R1]')}
+                        {this.summaryTableRow('jumpnv', 'If R15.6 := 0, control[pc] := disp + Ra', 'jumpnv test[R1]')}
+                        {this.summaryTableRow('jumpnco', 'If R15.7 := 0, control[pc] := disp + Ra', 'jumpnco test[R1]')}
+                        {this.summaryTableRow('jumpnso', 'If R15.8 := 0, control[pc] := disp + Ra', 'jumpnso test[R1]')}
+                        {this.summaryTableRow('jumpc1', 'If R15.d := 1, control[pc] := disp + Ra', 'jumpc1 1,test[R2]')}
+                        {this.summaryTableRow('jumpgt', 'If R15.1 := 1, control[pc] := disp + Ra', 'jumpgt test[R1]')}
+                        {this.summaryTableRow('jumpeq', 'If R15.2 := 1, control[pc] := disp + Ra', 'jumpeq test[R1]')}
+                        {this.summaryTableRow('jumplt', 'If R15.3 := 1, control[pc] := disp + Ra', 'jumplt test[R1]')}
+                        {this.summaryTableRow('jumpvu', 'If R15.5 := 1, control[pc] := disp + Ra', 'jumpvu test[R1]')}
+                        {this.summaryTableRow('jumpv', 'If R15.6 := 1, control[pc] := disp + Ra', 'jumpv test[R1]')}
+                        {this.summaryTableRow('jumpco', 'If R15.7 := 1, control[pc] := disp + Ra', 'jumpco test[R1]')}
+                        {this.summaryTableRow('jumpso', 'If R15.8 := 1, control[pc] := disp + Ra', 'jumpso test[R1]')}
+                        {this.summaryTableRow('jumpf', 'If Rd := 0, control[pc] := disp + Ra', 'jumpf R1,test[R2]')}
+                        {this.summaryTableRow('jumpt', 'If Rd := 1, control[pc] := disp + Ra', 'jumpt R1,test[R2]')}
+                        {this.summaryTableRow('jal', 'Rd := control[pc] + 2; control[pc] := disp + Ra', 'jal R1,test[R2]')}
+                        {this.summaryTableRow('testset', 'Rd := memory[disp + Ra]; memory[disp + Ra] := 1', 'testset R1,test[R2]')}
                       </tbody>
                     </Table>
                   </div>
@@ -2235,22 +2235,22 @@ export default class DocumentationView extends React.Component {
 
 //
 class InfoArea extends React.Component {
-  constructor( props, context ) {
-    super( props, context );
+  constructor(props, context) {
+    super(props, context);
 
     this.state = {
-      showName : props.title.replace( /\s+/g, '' )
+      showName : props.title.replace(/\s+/g, '')
     };
   }
 
   toggleCollapse = e => {
     var passed = this.props.state.display;
-    passed[this.state.showName] = !( this.props.state.display[this.state.showName] );
-    this.props.state.setParentState( { display : passed } );
+    passed[this.state.showName] = !(this.props.state.display[this.state.showName]);
+    this.props.state.setParentState({ display : passed });
   }
 
   ifCallback = e => {
-    if ( this.state.showName === this.props.state.scrollTo ) this.props.state.infoAreaOpenCallback( e );
+    if (this.state.showName === this.props.state.scrollTo) this.props.state.infoAreaOpenCallback(e);
   }
 
   render() {

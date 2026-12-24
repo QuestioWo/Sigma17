@@ -28,10 +28,10 @@
     define('keyword', allCommands);
 
     function tokenBase(stream, state) {
-      if ( stream.eatSpace() ) return null;
-      if ( stream.eat( ',' ) ) return null;
-      if ( stream.eat( '[' ) ) return null;
-      if ( stream.eat( ']' ) ) return null;
+      if (stream.eatSpace()) return null;
+      if (stream.eat(',')) return null;
+      if (stream.eat('[')) return null;
+      if (stream.eat(']')) return null;
 
       var ch = stream.next();
       var peek = stream.peek();
@@ -39,36 +39,36 @@
       if (ch === ';') {
         stream.skipToEnd();
         return 'comment';
-      } else if ( /(r|R)([0-9])/.test( ch + peek ) ) {
-        if ( /(1)/.test( peek ) ) {
+      } else if (/(r|R)([0-9])/.test(ch + peek)) {
+        if (/(1)/.test(peek)) {
           stream.next();
           peek = stream.peek();
 
-          if ( /([0-5])/.test(peek) ) {
+          if (/([0-5])/.test(peek)) {
             stream.next();
           }
         } else {
           stream.next();
         }
         return 'def';   
-      } else if ( ch === '$' ) {
-        stream.eatWhile( /((\d)|([a-f])|([A-F]))/ );
-        if( stream.eol() || !/\w/.test( stream.peek() ) ) {
+      } else if (ch === '$') {
+        stream.eatWhile(/((\d)|([a-f])|([A-F]))/);
+        if(stream.eol() || !/\w/.test(stream.peek())) {
           return 'number';
         }
-      } else if ( ch === '#' ) {
-        stream.eatWhile( /1|0/ );
-        if( stream.eol() || !/\w/.test( stream.peek() ) ) {
+      } else if (ch === '#') {
+        stream.eatWhile(/1|0/);
+        if(stream.eol() || !/\w/.test(stream.peek())) {
           return 'number';
         }
-      } else if ( ch === '-' ) {
-        stream.eatWhile( /\d/ );
-        if( stream.eol() || !/\w/.test( stream.peek() ) ) {
+      } else if (ch === '-') {
+        stream.eatWhile(/\d/);
+        if(stream.eol() || !/\w/.test(stream.peek())) {
           return 'number';
         }
-      } else if ( /\d/.test( ch ) ) {
-        stream.eatWhile( /\d/ );
-        if( stream.eol() || !/\w/.test( stream.peek() ) ) {
+      } else if (/\d/.test(ch)) {
+        stream.eatWhile(/\d/);
+        if(stream.eol() || !/\w/.test(stream.peek())) {
           return 'number';
         }
       }

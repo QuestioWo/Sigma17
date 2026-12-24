@@ -17,12 +17,12 @@ import { CustomToggle, CustomMenu } from './utils/CustomDropdown';
 import CodeChunk from './utils/CodeChunk';
 import NavBar from './NavBar';
 
-const _ = require( 'underscore' );
+const _ = require('underscore');
 
 export default class ProgramDebugView extends React.Component {
 // CLASS METHODS 
-  constructor( props, context ) {
-    super( props );
+  constructor(props, context) {
+    super(props);
 
     this.state = {
       code : '',
@@ -36,7 +36,7 @@ export default class ProgramDebugView extends React.Component {
 
       machineCode : [],
 
-      registers : new Array( 16 ).fill( 0 ),
+      registers : new Array(16).fill(0),
       cpuControl : new Map(),
 
       memory : new Map(),
@@ -75,69 +75,69 @@ export default class ProgramDebugView extends React.Component {
       outputModalShow : false
     };
 
-    this.state.cpuControl.set( 'pc', 0 );
-    this.state.cpuControl.set( 'ir', 0 );
-    this.state.cpuControl.set( 'adr', 0 );
+    this.state.cpuControl.set('pc', 0);
+    this.state.cpuControl.set('ir', 0);
+    this.state.cpuControl.set('adr', 0);
 
     this.inputRef = React.createRef();
     this.codeRef = React.createRef();
-    this.breakpointCallback = this.breakpointCallback.bind( this );
-    this.createLineNumberColumn = this.createLineNumberColumn.bind( this );
+    this.breakpointCallback = this.breakpointCallback.bind(this);
+    this.createLineNumberColumn = this.createLineNumberColumn.bind(this);
   }
 
   componentDidMount() {
     var propsState = {};
 
-    if ( sessionStorage.getItem( 'code' ) !== null ) {
+    if (sessionStorage.getItem('code') !== null) {
       propsState = {
-        code : sessionStorage.getItem( 'code' ),
-        input : sessionStorage.getItem( 'input' ),
-        breakpoints : sessionStorage.getItem( 'breakpoints' ).split( ',' ).map(
+        code : sessionStorage.getItem('code'),
+        input : sessionStorage.getItem('input'),
+        breakpoints : sessionStorage.getItem('breakpoints').split(',').map(
           breakpointString => {
-            return( Number( breakpointString ) );
+            return(Number(breakpointString));
           }
         ),
-        inputRan : sessionStorage.getItem( 'input' )
+        inputRan : sessionStorage.getItem('input')
       };
 
-      this.codeRef.current.setState( propsState );
-    } else if ( this.props.code !== undefined ) {
-      propsState = Object.assign( {}, this.props );
+      this.codeRef.current.setState(propsState);
+    } else if (this.props.code !== undefined) {
+      propsState = Object.assign({}, this.props);
       propsState['inputRan'] = this.props.input;
 
-      this.codeRef.current.setState( this.props );
+      this.codeRef.current.setState(this.props);
     }
 
-    if ( propsState !== {} ) {
-      const machineCode = this.parseCode( propsState['code'], propsState['breakpoints'] );
-      propsState['memory'] = Emulator.setMemory( machineCode );
+    if (propsState !== {}) {
+      const machineCode = this.parseCode(propsState['code'], propsState['breakpoints']);
+      propsState['memory'] = Emulator.setMemory(machineCode);
 
-      this.memoryOptions( propsState['memory'] );
+      this.memoryOptions(propsState['memory']);
     }
 
-    this.setState( propsState );
+    this.setState(propsState);
   }
 
   componentWillUnmount() {
-    sessionStorage.setItem( 'code', this.state.code );
-    sessionStorage.setItem( 'input', this.state.input );
-    sessionStorage.setItem( 'breakpoints', this.state.breakpoints );
+    sessionStorage.setItem('code', this.state.code);
+    sessionStorage.setItem('input', this.state.input);
+    sessionStorage.setItem('breakpoints', this.state.breakpoints);
   }
 
 // ALERT METHODS
-  updateAlert( message, nature ) {
-    this.setState( { alertMessage : message, alertNature : nature, alertShow : true } );
+  updateAlert(message, nature) {
+    this.setState({ alertMessage : message, alertNature : nature, alertShow : true });
   }
 
   closeAlert = alert => {
-    this.setState( { alertShow : false } );
+    this.setState({ alertShow : false });
   }
 
 // BREAKPOINT CALLBACK
-  async breakpointCallback( breakpoints ) {
-    this.setState( { breakpoints : breakpoints } );
+  async breakpointCallback(breakpoints) {
+    this.setState({ breakpoints : breakpoints });
 
-    this.parseForBreakpoints( this.state.code, breakpoints );
+    this.parseForBreakpoints(this.state.code, breakpoints);
   }
 
 // REGISTER/MEMORY METHODS
@@ -145,8 +145,8 @@ export default class ProgramDebugView extends React.Component {
     var controls = [];
     var controlKeys = this.state.cpuControl.keys();
 
-    for ( const key of controlKeys ) {
-      controls.push( 
+    for (const key of controlKeys) {
+      controls.push(
         <div 
           key={'control ' + key}
           id={'control ' + key}
@@ -156,7 +156,7 @@ export default class ProgramDebugView extends React.Component {
               <strong>{key}</strong>
             </Col>
             <Col style={{textAlign:'right'}}>
-                ${Emulator.writeHex( this.state.cpuControl.get( key ) )}
+                ${Emulator.writeHex(this.state.cpuControl.get(key))}
             </Col>
           </Row>
         </div> 
@@ -167,7 +167,7 @@ export default class ProgramDebugView extends React.Component {
   }
   //
   inputColumn() {
-    return ( 
+    return (
       <div style={{height:'100%', width:'100%'}}>
         <InputGroup 
           className='input-area'
@@ -181,12 +181,12 @@ export default class ProgramDebugView extends React.Component {
   registerColumn() {
     var registers = [];
 
-    for ( var i = 0; i < 16; i++ ) {
+    for (var i = 0; i < 16; i++) {
       var classNameRegister = 'systeminfo-column-elem';
 
-      if ( this.state.changedRegisters.includes( String( i ) ) ) classNameRegister += ' changed';
+      if (this.state.changedRegisters.includes(String(i))) classNameRegister += ' changed';
 
-      registers.push( 
+      registers.push(
         <div 
           key={'register ' + i}
           id={'register ' + i}
@@ -201,11 +201,11 @@ export default class ProgramDebugView extends React.Component {
                 placement={'left'}
                 overlay={
                   <Tooltip>
-                    { Emulator.readUnsignedHex( this.state.registers[i] )}/{ Emulator.readSignedHex( this.state.registers[i] ) }
+                    { Emulator.readUnsignedHex(this.state.registers[i])}/{ Emulator.readSignedHex(this.state.registers[i]) }
                   </Tooltip>
                 }>
                 <span>
-                  ${Emulator.writeHex( this.state.registers[i] )}
+                  ${Emulator.writeHex(this.state.registers[i])}
                 </span>
               </OverlayTrigger>
             </Col>
@@ -219,12 +219,12 @@ export default class ProgramDebugView extends React.Component {
   //
   outputColumn() { 
     // called here since after 'memory-column-big' is made
-    if ( this.state.updateScrollPositionMemory && document.getElementById( 'memory-column-big' ) ) {
-      const memoryParent = document.getElementById( 'memory-column-big' );
-      memoryParent.scrollTo( 0, this.state.lastLineScrollPositionMemory );
+    if (this.state.updateScrollPositionMemory && document.getElementById('memory-column-big')) {
+      const memoryParent = document.getElementById('memory-column-big');
+      memoryParent.scrollTo(0, this.state.lastLineScrollPositionMemory);
     }
 
-    return ( 
+    return (
       <div
         className='output-area debug'
         onDoubleClick={this.outputModalOpen}>
@@ -233,74 +233,74 @@ export default class ProgramDebugView extends React.Component {
     );
   }
   //
-  memoryOptions( memory ) {
-    const memoryKeys = Array.from( memory.keys() );
-    memoryKeys.sort( function( a, b ) { return a - b; } );
+  memoryOptions(memory) {
+    const memoryKeys = Array.from(memory.keys());
+    memoryKeys.sort(function(a, b) { return a - b; });
 
     const interval = 0x500;
 
     var memoryViewOptions = [0];
     var memorykeyindex = 0;
 
-    while ( true ) {
-      if ( memoryKeys[memorykeyindex + interval] ) {
-        memoryViewOptions.push( memoryKeys[memorykeyindex + interval] );
+    while (true) {
+      if (memoryKeys[memorykeyindex + interval]) {
+        memoryViewOptions.push(memoryKeys[memorykeyindex + interval]);
         memorykeyindex += interval;
       } else {
-        if ( !( memoryViewOptions.includes( memoryKeys[memoryKeys.length - 1] + 1 ) ) ) {
-          memoryViewOptions.push( memoryKeys[memoryKeys.length - 1] + 1 );
+        if (!(memoryViewOptions.includes(memoryKeys[memoryKeys.length - 1] + 1))) {
+          memoryViewOptions.push(memoryKeys[memoryKeys.length - 1] + 1);
         }
         break;
       }
     }
 
-    this.setState( { memoryViewOptions : memoryViewOptions } );
+    this.setState({ memoryViewOptions : memoryViewOptions });
   }
 
   memoryViewPrev = e => {
-    this.setState( prevState => ( { 
+    this.setState(prevState => ({ 
       memoryViewStart : prevState.memoryViewStart - 1
-    } ) );
+    }));
   }
 
   memoryViewNext = e => {
-    this.setState( prevState => ( { 
+    this.setState(prevState => ({ 
       memoryViewStart : prevState.memoryViewStart + 1
-    } ) );
+    }));
   }
 
   handleMemoryViewChange = e => {
-    this.setState( { 
-      memoryViewStart : Number( e )
-    } );
+    this.setState({ 
+      memoryViewStart : Number(e)
+    });
   }
 
   memoryColumn() {
     var memoryValues = [];
-    var memoryKeys = Array.from( this.state.memory.keys() );
-    memoryKeys.sort( function( a, b ) { return a - b; } );
+    var memoryKeys = Array.from(this.state.memory.keys());
+    memoryKeys.sort(function(a, b) { return a - b; });
 
-    for ( var i = memoryKeys.indexOf( this.state.memoryViewOptions[this.state.memoryViewStart] ); i < memoryKeys.length && memoryKeys[i] < this.state.memoryViewOptions[this.state.memoryViewStart + 1]; i++ ) {
+    for (var i = memoryKeys.indexOf(this.state.memoryViewOptions[this.state.memoryViewStart]); i < memoryKeys.length && memoryKeys[i] < this.state.memoryViewOptions[this.state.memoryViewStart + 1]; i++) {
       var classNameMemory = 'systeminfo-column-elem';
       var decoration = '';
       
-      if ( memoryKeys[i] === this.state.lastLine && this.state.lastLine !== this.state.activeLine ) { 
+      if (memoryKeys[i] === this.state.lastLine && this.state.lastLine !== this.state.activeLine) { 
         classNameMemory = 'systeminfo-column-elem last';
-      } else if ( memoryKeys[i] === this.state.activeLine && !( this.state.halted ) ) { 
+      } else if (memoryKeys[i] === this.state.activeLine && !(this.state.halted)) { 
         classNameMemory = 'systeminfo-column-elem active';
       }
 
-      if ( this.state.breakpointsMachineCode.includes( memoryKeys[i] ) ) decoration = 'underline';
-      if ( this.state.changedMemory.includes( String( memoryKeys[i] ) ) ) classNameMemory += ' changed';
+      if (this.state.breakpointsMachineCode.includes(memoryKeys[i])) decoration = 'underline';
+      if (this.state.changedMemory.includes(String(memoryKeys[i]))) classNameMemory += ' changed';
 
-      memoryValues.push( 
+      memoryValues.push(
         <div 
           key={'memory ' + memoryKeys[i]}
           id={'memory ' + memoryKeys[i]}
           className={classNameMemory}>
           <Row style={{textDecoration : decoration}}>
             <Col className={classNameMemory}>
-              <strong>${Emulator.writeHex( memoryKeys[i] )}</strong>
+              <strong>${Emulator.writeHex(memoryKeys[i])}</strong>
             </Col>
             <Col className={classNameMemory} style={{textAlign:'right'}}>
               <OverlayTrigger
@@ -308,11 +308,11 @@ export default class ProgramDebugView extends React.Component {
                 placement={'left'}
                 overlay={
                   <Tooltip>
-                    { Emulator.readUnsignedHex( this.state.memory.get( memoryKeys[i] ) ) }/{ Emulator.readSignedHex( this.state.memory.get( memoryKeys[i] ) ) }
+                    { Emulator.readUnsignedHex(this.state.memory.get(memoryKeys[i])) }/{ Emulator.readSignedHex(this.state.memory.get(memoryKeys[i])) }
                   </Tooltip>
                 }>
                 <span>
-                  ${Emulator.writeHex( this.state.memory.get( memoryKeys[i] ) )}
+                  ${Emulator.writeHex(this.state.memory.get(memoryKeys[i]))}
                 </span>
               </OverlayTrigger>
             </Col>
@@ -339,22 +339,22 @@ export default class ProgramDebugView extends React.Component {
             <Col style={{ display : 'contents' }}>
               <Dropdown onSelect={this.handleMemoryViewChange}>
                 <Dropdown.Toggle as={CustomToggle} id='dropdown-custom-components'>
-                  {Emulator.writeHex( this.state.memoryViewOptions[this.state.memoryViewStart] )}-{Emulator.writeHex( this.state.memoryViewOptions[this.state.memoryViewStart + 1] - 1 )}
+                  {Emulator.writeHex(this.state.memoryViewOptions[this.state.memoryViewStart])}-{Emulator.writeHex(this.state.memoryViewOptions[this.state.memoryViewStart + 1] - 1)}
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu as={CustomMenu}>
-                  { this.state.memoryViewOptions.map( 
+                  { this.state.memoryViewOptions.map(
                       option => {
-                        const index = this.state.memoryViewOptions.indexOf( option );
+                        const index = this.state.memoryViewOptions.indexOf(option);
 
-                        if ( index !== ( this.state.memoryViewOptions.length - 1 ) ) {
+                        if (index !== (this.state.memoryViewOptions.length - 1)) {
                           return (
                             <Dropdown.Item key={option} eventKey={index} active={index === this.state.memoryViewStart} className='text-center'>
-                              {Emulator.writeHex( option )}-{Emulator.writeHex( this.state.memoryViewOptions[index + 1] - 1 )}
+                              {Emulator.writeHex(option)}-{Emulator.writeHex(this.state.memoryViewOptions[index + 1] - 1)}
                             </Dropdown.Item>
                           );
                         } else {
-                          return ( 
+                          return (
                             <React.Fragment key={option} />
                           );
                         }
@@ -366,7 +366,7 @@ export default class ProgramDebugView extends React.Component {
             </Col>
             <Col>
               <div style={{ float : 'right' }}>
-                { this.state.memoryViewStart + 1 === ( this.state.memoryViewOptions.length - 1 ) ?
+                { this.state.memoryViewStart + 1 === (this.state.memoryViewOptions.length - 1) ?
                   <span className='documentation-page-link disabled'>
                     &#x25B6;
                   </span>
@@ -388,27 +388,27 @@ export default class ProgramDebugView extends React.Component {
   }
 
 // CODE CHUNK METHODS
-  createLineNumberColumn( onClickHandler ) {
-    var linesOfCode = this.state.code.split( '\n' ).length;
+  createLineNumberColumn(onClickHandler) {
+    var linesOfCode = this.state.code.split('\n').length;
     var result = [];
 
-    for ( var i = 0; i < linesOfCode; i++ ) {
-      var yOffset = 25 * ( i + 0.5 );
+    for (var i = 0; i < linesOfCode; i++) {
+      var yOffset = 25 * (i + 0.5);
 
-      if ( this.state.lineToMemory[i] ) {
-        var parsedMachineCodeStringStart = Emulator.writeHex( this.state.lineToMemory[i][0] );
-        var parsedMachineCodeStringCodes = Emulator.writeHex( this.state.memory.get( this.state.lineToMemory[i][0] ) );
+      if (this.state.lineToMemory[i]) {
+        var parsedMachineCodeStringStart = Emulator.writeHex(this.state.lineToMemory[i][0]);
+        var parsedMachineCodeStringCodes = Emulator.writeHex(this.state.memory.get(this.state.lineToMemory[i][0]));
 
-        if ( this.state.lineToMemory[i][1] ) {
-          parsedMachineCodeStringStart += ', ' + Emulator.writeHex( this.state.lineToMemory[i][1] );
-          parsedMachineCodeStringCodes += ', ' + Emulator.writeHex( this.state.memory.get( this.state.lineToMemory[i][1] ) );
+        if (this.state.lineToMemory[i][1]) {
+          parsedMachineCodeStringStart += ', ' + Emulator.writeHex(this.state.lineToMemory[i][1]);
+          parsedMachineCodeStringCodes += ', ' + Emulator.writeHex(this.state.memory.get(this.state.lineToMemory[i][1]));
         }
 
         var parsedMachineCodeString = parsedMachineCodeStringStart + ' | ' + parsedMachineCodeStringCodes;
 
         result.push(
           <OverlayTrigger
-            key={'line-number-tooltip' + ( i + 1 )}
+            key={'line-number-tooltip' + (i + 1)}
             placement={'right'}
             overlay={
               <Tooltip>
@@ -416,7 +416,7 @@ export default class ProgramDebugView extends React.Component {
               </Tooltip>
             }>
             <div
-              key={'line-number ' + ( i + 1 )} 
+              key={'line-number ' + (i + 1)} 
               className='line-number'
               style={{top : yOffset}}
               onClick={onClickHandler}>
@@ -429,7 +429,7 @@ export default class ProgramDebugView extends React.Component {
         // if an empty line in memory, don't create a tooltip
         result.push(
           <div
-            key={'line-number ' + ( i + 1 )} 
+            key={'line-number ' + (i + 1)} 
             className='line-number'
             style={{top : yOffset}}
             onClick={onClickHandler}>
@@ -443,49 +443,49 @@ export default class ProgramDebugView extends React.Component {
   }
 
   toggleCodeChunk = button => {
-    this.setState( prevState => ( {
-      showCodeChunk : !( prevState.showCodeChunk )
-    } ) );
+    this.setState(prevState => ({
+      showCodeChunk : !(prevState.showCodeChunk)
+    }));
   }
 
 // LINE OVERLAY METHODS
-  setLastLineScrollPosition( lastLine ) {
+  setLastLineScrollPosition(lastLine) {
     const lastLineInCode = this.state.memoryToLine[ lastLine ];
 
     const heightOfOverlay = lastLineInCode * 25;
 
     var i = this.state.memoryViewStart;
 
-    if ( this.state.memoryViewStart !== this.state.memoryViewOptions.length - 1 && lastLine > this.state.memoryViewOptions[this.state.memoryViewStart + 1] ) {
-      for ( i = this.state.memoryViewStart; i < this.state.memoryViewOptions.length - 1; i++ ) {
-        if ( lastLine <= this.state.memoryViewOptions[i + 1] ) {
+    if (this.state.memoryViewStart !== this.state.memoryViewOptions.length - 1 && lastLine > this.state.memoryViewOptions[this.state.memoryViewStart + 1]) {
+      for (i = this.state.memoryViewStart; i < this.state.memoryViewOptions.length - 1; i++) {
+        if (lastLine <= this.state.memoryViewOptions[i + 1]) {
           break;
         }
       }
     }
 
-    this.setState( { 
+    this.setState({ 
       lastLineScrollPosition : heightOfOverlay,
       lastLineScrollPositionMemory : lastLine * 24,
       memoryViewStart : i
-    } );
+    });
   }
 
   toggleFollowCode = e => {
-    this.setState( prevState => ( { 
-      updateScrollPositionCode : !( prevState.updateScrollPositionCode ) 
-    } ) );
+    this.setState(prevState => ({ 
+      updateScrollPositionCode : !(prevState.updateScrollPositionCode) 
+    }));
   }
 
   toggleFollowMemory = e => {
-    this.setState( prevState => ( { 
-      updateScrollPositionMemory : !( prevState.updateScrollPositionMemory ) 
-    } ) );
+    this.setState(prevState => ({ 
+      updateScrollPositionMemory : !(prevState.updateScrollPositionMemory) 
+    }));
   }
 
 // CHECKING METHOD
-  checkCode( code ) {
-    var lines = code.toLowerCase().split( '\n' );
+  checkCode(code) {
+    var lines = code.toLowerCase().split('\n');
     var check;
 
     var lineErrorCopy = {};
@@ -498,11 +498,11 @@ export default class ProgramDebugView extends React.Component {
 
     var ranSuccessfully = true;
 
-    for ( var i = 0; i < lines.length; i++ ) {
-      parsed = Emulator.parseLineForLabels( lines[i] );
+    for (var i = 0; i < lines.length; i++) {
+      parsed = Emulator.parseLineForLabels(lines[i]);
 
-      if ( parsed['label'] !== '' ) {
-        if ( parsed['justLabel'] ) {
+      if (parsed['label'] !== '') {
+        if (parsed['justLabel']) {
           justLabelOffset += 1;
           labels[parsed['label']] = currentLine - justLabelOffset + 1;
         } else {
@@ -513,9 +513,9 @@ export default class ProgramDebugView extends React.Component {
       currentLine += parsed['instructionWords'];
     }
 
-    for ( var it = 0; it < lines.length; it++ ) {
-      check = Emulator.checkLine( lines[it], labels );
-      if ( check.length ) {
+    for (var it = 0; it < lines.length; it++) {
+      check = Emulator.checkLine(lines[it], labels);
+      if (check.length) {
         lineErrorCopy[it + 1] = check;
         ranSuccessfully = false;
       }
@@ -525,8 +525,8 @@ export default class ProgramDebugView extends React.Component {
   }
 
 // PARSING METHOD
-  parseCode( code, breakpoints ) {
-    var lines = code.split( '\n' );
+  parseCode(code, breakpoints) {
+    var lines = code.split('\n');
     
     var currentLine = 0;
 
@@ -536,14 +536,14 @@ export default class ProgramDebugView extends React.Component {
 
     var machineCode = [];
 
-    var check = this.checkCode( code );
+    var check = this.checkCode(code);
 
-    if ( check[0] ) {
-      for ( var i = 0; i < lines.length; i++ ) {
-        parsed = Emulator.parseLineForLabels( lines[i] );
+    if (check[0]) {
+      for (var i = 0; i < lines.length; i++) {
+        parsed = Emulator.parseLineForLabels(lines[i]);
 
-        if ( parsed['label'] !== '' ) {
-          if ( parsed['justLabel'] ) {
+        if (parsed['label'] !== '') {
+          if (parsed['justLabel']) {
             justLabelOffset += 1;
             labels[parsed['label']] = currentLine - justLabelOffset + 1;
           } else {
@@ -560,27 +560,27 @@ export default class ProgramDebugView extends React.Component {
       var memoryToLine = {};
       var lineToMemory = {};
 
-      for ( var it = 0; it < lines.length; it++ ) {
+      for (var it = 0; it < lines.length; it++) {
         var trimmed = lines[it].trim();
 
-        if ( breakpoints.includes( it+1 ) ) nextLineBreakpoint = true; 
+        if (breakpoints.includes(it+1)) nextLineBreakpoint = true; 
 
-        if ( trimmed !== '' && trimmed.split( ';' )[0] !== '' ) {
-          parsed = Emulator.parseLineForMachineCode( lines[it], labels );
-          if ( parsed ) {
+        if (trimmed !== '' && trimmed.split(';')[0] !== '') {
+          parsed = Emulator.parseLineForMachineCode(lines[it], labels);
+          if (parsed) {
             var mcLengthBefore = machineCode.length;
-            for ( var iter = 0; iter < parsed.length; iter++ ) {
-              if ( Emulator.isValidNumber( Emulator.readSignedHex( parsed[iter] ) ) ) {
-                if ( nextLineBreakpoint ) {
-                  breakpointsMachineCode.push( mcLengthBefore );
+            for (var iter = 0; iter < parsed.length; iter++) {
+              if (Emulator.isValidNumber(Emulator.readSignedHex(parsed[iter]))) {
+                if (nextLineBreakpoint) {
+                  breakpointsMachineCode.push(mcLengthBefore);
                   nextLineBreakpoint = false;
                 }
 
                 memoryToLine[mcLengthBefore] = it;
-                if ( lineToMemory[it] === undefined ) lineToMemory[it] = [];
-                lineToMemory[it].push( machineCode.length );
+                if (lineToMemory[it] === undefined) lineToMemory[it] = [];
+                lineToMemory[it].push(machineCode.length);
 
-                machineCode.push( parsed[iter] );
+                machineCode.push(parsed[iter]);
               } else {
                 break;
               }
@@ -589,96 +589,96 @@ export default class ProgramDebugView extends React.Component {
         }
       }
 
-      this.setState( { 
+      this.setState({ 
         machineCode : machineCode, 
         breakpointsMachineCode : breakpointsMachineCode, 
         memoryToLine : memoryToLine, 
         lineToMemory : lineToMemory
-      } );
+      });
     } else {
-      var keys = Object.keys( check[1] );
+      var keys = Object.keys(check[1]);
       var keysString = '';
 
-      for ( var ite = 0; ite < keys.length; ite++ ) {
-        if ( ite !== 0 ) {
+      for (var ite = 0; ite < keys.length; ite++) {
+        if (ite !== 0) {
           keysString += ', ';
         }
 
         keysString += keys[ite];
       }
 
-      this.updateAlert( 'Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger' );
-      this.setState( { halted : true } );
+      this.updateAlert('Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger');
+      this.setState({ halted : true });
     }
 
     return machineCode;
   }
 
-  parseForBreakpoints( code, breakpoints ) {
-    var check = this.checkCode( code );
+  parseForBreakpoints(code, breakpoints) {
+    var check = this.checkCode(code);
 
-    if ( check[0] ) {
-      var linesOfCode = code.split( '\n' ).length;
+    if (check[0]) {
+      var linesOfCode = code.split('\n').length;
 
       var breakpointsMachineCode = [];
 
-      for ( var i = 0; i < breakpoints.length; i++ ) {
-        for ( var it = 0; it < linesOfCode; it++ ) {
-          if ( ( it + 1 ) >= breakpoints[i] && this.state.lineToMemory[it] ) {
-            breakpointsMachineCode.push( this.state.lineToMemory[it][0] );
+      for (var i = 0; i < breakpoints.length; i++) {
+        for (var it = 0; it < linesOfCode; it++) {
+          if ((it + 1) >= breakpoints[i] && this.state.lineToMemory[it]) {
+            breakpointsMachineCode.push(this.state.lineToMemory[it][0]);
             break;
           }
         }
       }
 
-      this.setState( { breakpointsMachineCode : breakpointsMachineCode } );
+      this.setState({ breakpointsMachineCode : breakpointsMachineCode });
     } else {
-      var keys = Object.keys( check[1] )
+      var keys = Object.keys(check[1])
       var keysString = '';
 
-      for ( var ite = 0; ite < keys.length; ite++ ) {
-        if ( ite !== 0 ) {
+      for (var ite = 0; ite < keys.length; ite++) {
+        if (ite !== 0) {
           keysString += ', '
         }
 
         keysString += keys[ite];
       }
 
-      this.updateAlert( 'Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger' );
-      this.setState( { halted : true } );
+      this.updateAlert('Built unsuccesfully, correct syntax errors at line(s): ' + keysString, 'danger');
+      this.setState({ halted : true });
     }
   }
 
 // RUNNING METHODS
   resetCPUandMemory() {
-    var registersNew = new Array( 16 ).fill( 0 );
+    var registersNew = new Array(16).fill(0);
 
     var cpuControlNew = new Map();
-    cpuControlNew.set( 'pc', 0 );
-    cpuControlNew.set( 'ir', 0 );
-    cpuControlNew.set( 'adr', 0 );
+    cpuControlNew.set('pc', 0);
+    cpuControlNew.set('ir', 0);
+    cpuControlNew.set('adr', 0);
 
     var outputNew = '';
 
-    var memoryNew = Emulator.setMemory( this.state.machineCode );
+    var memoryNew = Emulator.setMemory(this.state.machineCode);
 
-    this.memoryOptions( memoryNew );
+    this.memoryOptions(memoryNew);
 
-    this.setState( { 
+    this.setState({ 
       cpuControl : cpuControlNew,
       registers : registersNew,
       memory : memoryNew,
       output : outputNew,
       changedRegisters : [],
       changedMemory : []
-    } );
+    });
   }
 
-  canRunCode( code, machineCode ) {
+  canRunCode(code, machineCode) {
     var error = true;
 
-    if ( machineCode.length !== 0 ) {
-      if ( !machineCode.includes( 0xd000 ) ) {
+    if (machineCode.length !== 0) {
+      if (!machineCode.includes(0xd000)) {
         error = 'Cannot run code without a "trap R0,R0,R0" instruction. Can step-through. Restart execution to do so';
       }
     } else {
@@ -688,15 +688,15 @@ export default class ProgramDebugView extends React.Component {
     return error;
   }
 
-  runCode( button, interrupt=true) {
-    var canRun = this.canRunCode( this.state.code, this.state.machineCode );
+  runCode(button, interrupt=true) {
+    var canRun = this.canRunCode(this.state.code, this.state.machineCode);
     var ran = {
       halted : false
     };
 
-    if ( interrupt === false ) this.closeAlert();
+    if (interrupt === false) this.closeAlert();
 
-    if ( !canRun.length ) {
+    if (!canRun.length) {
       var localControl = this.state.cpuControl;
       var localRegisters = this.state.registers;
       var localMemory = this.state.memory;
@@ -706,7 +706,7 @@ export default class ProgramDebugView extends React.Component {
       var lastRanLine = this.state.activeLine;
 
       const initialRegisters = this.state.registers.slice();
-      const initialMemory = new Map( this.state.memory );
+      const initialMemory = new Map(this.state.memory);
 
       var encounteredBreakpoint = false;
 
@@ -715,60 +715,60 @@ export default class ProgramDebugView extends React.Component {
       // const runCap = 100_000_000; // ~ 90 second
       const runCap = 10_000_000; // ~ 7-8 seconds
 
-      while ( !( ran['halted'] ) && !encounteredBreakpoint && ( interrupt ? count !== runCap : true ) ) {
-        if ( ran['control'] !== undefined ) {
-          lastRanLine = ran['control'].get( 'pc' );
+      while (!(ran['halted']) && !encounteredBreakpoint && (interrupt ? count !== runCap : true)) {
+        if (ran['control'] !== undefined) {
+          lastRanLine = ran['control'].get('pc');
         }
 
-        ran = Emulator.runMemory( localControl, localRegisters, localMemory, localInput, localOutput );
+        ran = Emulator.runMemory(localControl, localRegisters, localMemory, localInput, localOutput);
 
         localInput = ran['input'];
         localOutput = ran['output'];
         
-        if ( this.state.breakpointsMachineCode.includes( ran['control'].get( 'pc' ) ) ) {
+        if (this.state.breakpointsMachineCode.includes(ran['control'].get('pc'))) {
           encounteredBreakpoint = true;
         }
 
         count++;
       }
 
-      this.memoryOptions( localMemory );
+      this.memoryOptions(localMemory);
 
-      this.setLastLineScrollPosition( lastRanLine );
+      this.setLastLineScrollPosition(lastRanLine);
 
-      const checkDifferences = (a, b) => Object.keys( Object.assign(
-        ...b.map( ( v, i ) => a[i] !== v ? { [i] : v } : {} )
-      ) );
+      const checkDifferences = (a, b) => Object.keys(Object.assign(
+        ...b.map((v, i) => a[i] !== v ? { [i] : v } : {})
+      ));
 
-      const localMemoryObj = Object.fromEntries( localMemory );
+      const localMemoryObj = Object.fromEntries(localMemory);
 
-      this.setState( prevState => ( { 
+      this.setState(prevState => ({ 
         cpuControl : localControl, 
         registers : localRegisters, 
         memory : localMemory, 
         inputRan : localInput, 
         output : localOutput, 
         lastLine : lastRanLine,
-        activeLine : localControl.get( 'pc' ),
+        activeLine : localControl.get('pc'),
         halted : ran['halted'],
 
-        changedRegisters : checkDifferences( initialRegisters, localRegisters ),
-        changedMemory : Object.keys( _.omit( localMemoryObj, function( v, k ) { return initialMemory.get( Number.parseInt( k ) ) === v; } ) )
-      } ) );
+        changedRegisters : checkDifferences(initialRegisters, localRegisters),
+        changedMemory : Object.keys(_.omit(localMemoryObj, function(v, k) { return initialMemory.get(Number.parseInt(k)) === v; }))
+      }));
       
-      if ( interrupt && count === runCap ) {
-        this.updateAlert( <span>10 million instructions ran, execution interrupted: Infinite loop likely in code. <strong><span className='alertlink' onClick={e => this.runCode(e, false)}>Press here to run code without interrupt</span></strong></span>, 'danger' );
+      if (interrupt && count === runCap) {
+        this.updateAlert(<span>10 million instructions ran, execution interrupted: Infinite loop likely in code. <strong><span className='alertlink' onClick={e => this.runCode(e, false)}>Press here to run code without interrupt</span></strong></span>, 'danger');
       }
     } else {
-      this.updateAlert( canRun, 'danger' );
-      this.setState( { halted : true } );
+      this.updateAlert(canRun, 'danger');
+      this.setState({ halted : true });
     }
   }
 
   stepForward = button => {
     var ran;
 
-    if ( this.state.machineCode.length !== 0 ) {
+    if (this.state.machineCode.length !== 0) {
       var localControl = this.state.cpuControl;
       var localRegisters = this.state.registers;
       var localMemory = this.state.memory;
@@ -776,87 +776,87 @@ export default class ProgramDebugView extends React.Component {
       var localOutput = this.state.output;
 
       const initialRegisters = this.state.registers.slice();
-      const initialMemory = new Map( this.state.memory );
+      const initialMemory = new Map(this.state.memory);
 
-      ran = Emulator.runMemory( localControl, localRegisters, localMemory, localInput, localOutput );
+      ran = Emulator.runMemory(localControl, localRegisters, localMemory, localInput, localOutput);
 
       localInput = ran['input'];
       localOutput = ran['output'];
 
-      this.memoryOptions( localMemory );
+      this.memoryOptions(localMemory);
 
-      this.setLastLineScrollPosition( this.state.activeLine );
+      this.setLastLineScrollPosition(this.state.activeLine);
 
-      const checkDifferences = (a, b) => Object.keys( Object.assign(
-        ...b.map( ( v, i ) => a[i] !== v ? { [i] : v } : {} )
-      ) );
+      const checkDifferences = (a, b) => Object.keys(Object.assign(
+        ...b.map((v, i) => a[i] !== v ? { [i] : v } : {})
+      ));
 
-      const localMemoryObj = Object.fromEntries( localMemory );
+      const localMemoryObj = Object.fromEntries(localMemory);
 
-      this.setState( prevState => ( { 
+      this.setState(prevState => ({ 
         cpuControl : localControl, 
         registers : localRegisters, 
         memory : localMemory, 
         inputRan : localInput, 
         output : localOutput, 
         lastLine : prevState.activeLine,
-        activeLine : localControl.get( 'pc' ),
+        activeLine : localControl.get('pc'),
         halted : ran['halted'],
 
-        changedRegisters : checkDifferences( initialRegisters, localRegisters ),
-        changedMemory : Object.keys( _.omit( localMemoryObj, function( v, k ) { return initialMemory.get( Number.parseInt( k ) ) === v; } ) )
-      } ) );
+        changedRegisters : checkDifferences(initialRegisters, localRegisters),
+        changedMemory : Object.keys(_.omit(localMemoryObj, function(v, k) { return initialMemory.get(Number.parseInt(k)) === v; }))
+      }));
     } else {
       // machine language is blank
-      this.updateAlert( 'Cannot run no code. Try building then running', 'danger' );
-      this.setState( { halted : true } );
+      this.updateAlert('Cannot run no code. Try building then running', 'danger');
+      this.setState({ halted : true });
     }
   }
 
   resetDebug = button => {
     this.resetCPUandMemory();
 
-    this.setLastLineScrollPosition( 0 );
+    this.setLastLineScrollPosition(0);
 
-    this.setState( prevState => ( { 
-      memory : Emulator.setMemory( prevState.machineCode ),
+    this.setState(prevState => ({ 
+      memory : Emulator.setMemory(prevState.machineCode),
       inputRan : prevState.input,
       lastLine : 0,
       activeLine : 0,
       halted : false,
       memoryViewStart : 0
-    } ) );
+    }));
   }
 
 // MODAL METHODS
   setInput = e => {
-    this.setState( { inputModalShow : true } );
+    this.setState({ inputModalShow : true });
   }
 
   inputUpdate = e => {
-    this.setState( { input : this.inputRef.value, inputRan : this.inputRef.value } );
+    this.setState({ input : this.inputRef.value, inputRan : this.inputRef.value });
   }
 
   inputModalClose = e => {
-    this.setState( { inputModalShow : false } );
+    this.setState({ inputModalShow : false });
   }
 
   outputModalOpen = e => {
-    this.setState( { outputModalShow : true } );
+    this.setState({ outputModalShow : true });
   }
 
   outputModalClose = e => {
-    this.setState( { outputModalShow : false } );
+    this.setState({ outputModalShow : false });
   }
 
 // RENDER
   render() {
-    if ( localStorage.getItem( 'theme' ) !== null ) {
-      document.body.classList.replace( localStorage.getItem( 'theme' ) === 'light' ? 'dark' : 'light', localStorage.getItem( 'theme' ) );
+    if (localStorage.getItem('theme') !== null) {
+      document.body.classList.replace(localStorage.getItem('theme') === 'light' ? 'dark' : 'light', localStorage.getItem('theme'));
     } else {
-      document.body.classList.add( 'light' );
+      document.body.classList.add('light');
 
-      localStorage.setItem( 'theme', 'light' );
+      localStorage.setItem('theme', 'light');
     }
     
     const activeLineInCode = this.state.memoryToLine[ this.state.activeLine ];
@@ -865,12 +865,12 @@ export default class ProgramDebugView extends React.Component {
     var activeHeightOfOverlay = undefined;
     var lastHeightOfOverlay = undefined;
 
-    if ( this.state.lastLine !== this.state.activeLine ) {
-      lastHeightOfOverlay = ( ( lastLineInCode ) * 25 ) + ( 4 ); // 4 for border
+    if (this.state.lastLine !== this.state.activeLine) {
+      lastHeightOfOverlay = ((lastLineInCode) * 25) + (4); // 4 for border
     }
 
-    if ( !( this.state.halted ) ) {
-      activeHeightOfOverlay = ( ( activeLineInCode ) * 25 ) + ( 4 ); // 4 for border
+    if (!(this.state.halted)) {
+      activeHeightOfOverlay = ((activeLineInCode) * 25) + (4); // 4 for border
     }
 
     return(

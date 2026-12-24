@@ -9,8 +9,8 @@ import ProgramEditorView from './components/ProgramEditorView';
 import ProgramDebugView from './components/ProgramDebugView';
 
 export default class App extends React.Component {
-  constructor( props ) {
-    super( props );
+  constructor(props) {
+    super(props);
 
     this.state = {};
 

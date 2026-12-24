@@ -17,7 +17,7 @@ export default class NavBar extends React.Component {
           <NavLink 
             className='nav-link'
             isActive={(match, location) => {
-              return( location.pathname === '/' );
+              return(location.pathname === '/');
             }}
             activeClassName='nav-link active' 
             to={{pathname : '/'}}>
